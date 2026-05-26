@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Map {
+  id               String   @id @default(uuid())
+  title            String
+  backgroundUrl    String
+  backgroundWidth  Int
+  backgroundHeight Int
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  pins             Pin[]
+}
+
+model Pin {
+  id        String   @id @default(uuid())
+  mapId     String
+  map       Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  xPercent  Float
+  yPercent  Float
+  iconUrl   String?
+  title     String
+  content   String   @default("")
+  category  String   @default("")
+  color     String   @default("#ef4444")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
