@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  // Set by infra/scripts/build-web.sh to produce the self-contained server Lambda runs.
+  output: process.env.BUILD_STANDALONE ? "standalone" : undefined,
   serverExternalPackages: ["@prisma/client", "prisma"],
   turbopack: {
     root: path.resolve(__dirname),

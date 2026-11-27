@@ -1,0 +1,32 @@
+{
+  "name": "svg-map-infra",
+  "version": "1.0.0",
+  "description": "AWS CDK infrastructure for SVG Map Builder",
+  "scripts": {
+    "preview:local": "bash scripts/preview-local.sh",
+    "build:web": "bash scripts/build-web.sh",
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy:dev": "npm run build:web && cdk deploy MapApp-dev -c stage=dev",
+    "deploy:prod": "npm run build:web && cdk deploy MapApp-prod -c stage=prod --require-approval broadening",
+    "deploy:account": "cdk deploy MapApp-Account",
+    "migrate:dev": "tsx scripts/migrate.ts MapApp-dev",
+    "migrate:prod": "tsx scripts/migrate.ts MapApp-prod",
+    "destroy:dev": "cdk destroy MapApp-dev -c stage=dev",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-cloudformation": "^3.1178.0",
+    "@aws-sdk/client-rds-data": "^3.1178.0",
+    "aws-cdk-lib": "^2.278.0",
+    "constructs": "^10.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "aws-cdk": "^2.1149.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
