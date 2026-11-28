@@ -2,39 +2,27 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-
-interface UploadResult {
-  url: string;
-  width: number;
-  height: number;
-}
+import { uploadAsset, type UploadedAsset } from "@/lib/uploadAsset";
 
 interface BackgroundUploaderProps {
-  onUpload: (result: UploadResult) => void;
+  onUpload: (result: UploadedAsset) => void;
 }
 
 export function BackgroundUploader({ onUpload }: BackgroundUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const uploading = progress !== null;
 
   const handleFile = async (file: File) => {
     setError(null);
-    setUploading(true);
+    setProgress(0);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload/background", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Upload failed");
-      onUpload(data);
+      onUpload(await uploadAsset(file, "background", setProgress));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
-      setUploading(false);
+      setProgress(null);
     }
   };
 
@@ -63,7 +51,7 @@ export function BackgroundUploader({ onUpload }: BackgroundUploaderProps) {
       />
       <div className="text-4xl mb-3">🗺️</div>
       <p className="text-zinc-200 font-bold uppercase tracking-wide">
-        {uploading ? "Uploading..." : "Drop your map image here"}
+        {uploading ? `Uploading… ${progress}%` : "Drop your map image here"}
       </p>
       <p className="text-[10px] uppercase tracking-widest text-zinc-600 mt-1">PNG · JPG · SVG · WebP — up to 20 MB</p>
       {error && <p className="mt-2 text-xs text-red-400">{error}</p>}

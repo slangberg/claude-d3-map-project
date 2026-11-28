@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { deleteUnreferencedAssets } from "@/lib/assets";
 
 export async function GET(
   _req: Request,
@@ -37,6 +38,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const map = await prisma.map.findUnique({
+    where: { id },
+    select: { backgroundUrl: true, pins: { select: { iconUrl: true } } },
+  });
+  if (!map) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
   await prisma.map.delete({ where: { id } });
+  // Pins cascade with the map; then remove files nothing else uses.
+  await deleteUnreferencedAssets([map.backgroundUrl, ...map.pins.map((p) => p.iconUrl)]);
   return new NextResponse(null, { status: 204 });
 }

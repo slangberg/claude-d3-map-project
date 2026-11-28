@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { deleteUnreferencedAssets, findReadyAsset } from "@/lib/assets";
 
 export async function POST(req: Request) {
   try {
@@ -8,6 +9,9 @@ export async function POST(req: Request) {
 
     if (!mapId || xPercent == null || yPercent == null) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+    if (iconUrl != null && !(await findReadyAsset(iconUrl, "icon"))) {
+      return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
     }
 
     const count = await prisma.pin.count({ where: { mapId } });
@@ -41,6 +45,14 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Missing pin id" }, { status: 400 });
     }
 
+    const changingIcon = "iconUrl" in data;
+    if (changingIcon && data.iconUrl != null && !(await findReadyAsset(data.iconUrl, "icon"))) {
+      return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
+    }
+    const previous = changingIcon
+      ? await prisma.pin.findUnique({ where: { id }, select: { iconUrl: true } })
+      : null;
+
     const pin = await prisma.pin.update({
       where: { id },
       data: {
@@ -54,6 +66,9 @@ export async function PUT(req: Request) {
       },
     });
 
+    if (previous?.iconUrl && previous.iconUrl !== pin.iconUrl) {
+      await deleteUnreferencedAssets([previous.iconUrl]);
+    }
     return NextResponse.json(pin);
   } catch (err) {
     console.error(err);
@@ -70,7 +85,8 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: "Missing pin id" }, { status: 400 });
     }
 
-    await prisma.pin.delete({ where: { id } });
+    const pin = await prisma.pin.delete({ where: { id } });
+    await deleteUnreferencedAssets([pin.iconUrl]);
     return new NextResponse(null, { status: 204 });
   } catch (err) {
     console.error(err);

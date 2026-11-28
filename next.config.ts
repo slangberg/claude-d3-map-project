@@ -10,10 +10,9 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/embed/:path*",
-        headers: [
-          { key: "X-Frame-Options", value: "ALLOWALL" },
-          { key: "Content-Security-Policy", value: "frame-ancestors *" },
-        ],
+        // Allow embedding on any site. (X-Frame-Options has no "allow all"
+        // value; CSP frame-ancestors is the standard way to permit framing.)
+        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
       },
     ];
   },

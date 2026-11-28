@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { uploadAsset } from "@/lib/uploadAsset";
 
 interface IconUploaderProps {
   currentIconUrl: string | null;
@@ -18,15 +19,8 @@ export function IconUploader({ currentIconUrl, onUpload, onClear }: IconUploader
     setError(null);
     setUploading(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/upload/icon", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Upload failed");
-      onUpload(data.url);
+      const { url } = await uploadAsset(file, "icon");
+      onUpload(url);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {

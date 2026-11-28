@@ -6,12 +6,7 @@ import Link from "next/link";
 import { BackgroundUploader } from "@/components/editor/BackgroundUploader";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
-
-interface UploadResult {
-  url: string;
-  width: number;
-  height: number;
-}
+import type { UploadedAsset as UploadResult } from "@/lib/uploadAsset";
 
 export default function NewMapPage() {
   const router = useRouter();

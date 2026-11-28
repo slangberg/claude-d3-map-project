@@ -2,6 +2,10 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { MapCard } from "@/components/ui/MapCard";
 
+// The map list comes from the database, so render on every request instead of
+// once at build time.
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const maps = await prisma.map.findMany({
     select: {
