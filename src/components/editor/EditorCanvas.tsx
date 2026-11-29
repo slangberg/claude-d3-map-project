@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { pointer } from "d3-selection";
 import { PinData } from "@/types";
+import { pinSizeVars } from "@/components/ui/PinGraphic";
 import { PinMarker } from "./PinMarker";
 import { PinListPanel } from "./PinListPanel";
 import { useD3Zoom } from "@/hooks/useD3Zoom";
@@ -12,6 +13,8 @@ interface EditorCanvasProps {
   backgroundUrl: string;
   backgroundWidth: number;
   backgroundHeight: number;
+  pinSize: number;
+  pinMaxSize: number;
   pins: PinData[];
   selectedPinId: string | null;
   movingPinId: string | null;
@@ -24,6 +27,8 @@ export function EditorCanvas({
   backgroundUrl,
   backgroundWidth,
   backgroundHeight,
+  pinSize,
+  pinMaxSize,
   pins,
   selectedPinId,
   movingPinId,
@@ -51,7 +56,10 @@ export function EditorCanvas({
   return (
     <div
       className="flex-1 overflow-hidden bg-zinc-950 relative"
-      style={{ cursor: grabbing ? "grabbing" : movingPinId ? "default" : "crosshair" }}
+      style={{
+        cursor: grabbing ? "grabbing" : movingPinId ? "default" : "crosshair",
+        ...pinSizeVars({ pinSize, pinMaxSize }),
+      }}
       onPointerDown={() => setGrabbing(true)}
       onPointerUp={() => setGrabbing(false)}
       onPointerLeave={() => setGrabbing(false)}

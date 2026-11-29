@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { IconAnchor, PinData } from "@/types";
+import { PinData } from "@/types";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { IconUploader } from "./IconUploader";
-import { uploadAsset } from "@/lib/uploadAsset";
-import { GalleryIcon, buildIconSvg } from "@/lib/materialIcons";
+import { GalleryIcon, iconRef } from "@/lib/materialIcons";
 
 const PRESET_COLORS = [
   "#ef4444",
@@ -19,6 +18,8 @@ const PRESET_COLORS = [
   "#ec4899",
   "#64748b",
 ];
+
+const OUTLINE_PRESETS = ["#ffffff", "#000000"];
 
 interface PinSidebarProps {
   pin: PinData | null;
@@ -43,9 +44,12 @@ export function PinSidebar({
   const [content, setContent] = useState("");
   const [category, setCategory] = useState("");
   const [color, setColor] = useState("#ef4444");
+  const [outlineColor, setOutlineColor] = useState<string | null>(null);
   const [iconUrl, setIconUrl] = useState<string | null>(null);
-  const [galleryIcon, setGalleryIcon] = useState<GalleryIcon | null>(null);
+  const [iconName, setIconName] = useState<string | null>(null);
+  const [iconBody, setIconBody] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,11 +58,17 @@ export function PinSidebar({
       setContent(pin.content);
       setCategory(pin.category ?? "");
       setColor(pin.color);
+      setOutlineColor(pin.outlineColor);
       setIconUrl(pin.iconUrl);
-      setGalleryIcon(null);
+      setIconName(pin.iconName);
+      setIconBody(pin.iconBody);
       setSaveError(null);
+      setConfirmingDelete(false);
     }
   }, [pin?.id]);
+
+  // Uploaded images are drawn as-is, so an outline can't apply to them
+  const outlineApplies = !(iconUrl && !iconName);
 
   const dirty =
     !!pin &&
@@ -66,34 +76,17 @@ export function PinSidebar({
       content !== pin.content ||
       category !== (pin.category ?? "") ||
       color !== pin.color ||
+      outlineColor !== pin.outlineColor ||
       iconUrl !== pin.iconUrl ||
-      galleryIcon !== null);
+      iconName !== pin.iconName);
 
   const handleSave = async () => {
     if (!pin) return;
     setSaving(true);
     setSaveError(null);
     try {
-      let finalIconUrl = iconUrl;
-      // Gallery icons are centred on the point; uploaded icons keep marker-style anchoring
-      let finalAnchor: IconAnchor = iconUrl === pin.iconUrl ? pin.iconAnchor : "bottom";
-      // Gallery icons are uploaded on save, tinted with the final pin colour
-      if (galleryIcon) {
-        const svg = buildIconSvg(galleryIcon, color);
-        const file = new File([svg], `${galleryIcon.name}.svg`, { type: "image/svg+xml" });
-        finalIconUrl = (await uploadAsset(file, "icon")).url;
-        finalAnchor = "center";
-        setIconUrl(finalIconUrl);
-        setGalleryIcon(null);
-      }
-      await onUpdate(pin.id, {
-        title,
-        content,
-        category,
-        color,
-        iconUrl: finalIconUrl,
-        iconAnchor: finalAnchor,
-      });
+      // A pin has an uploaded icon or a gallery icon, never both
+      await onUpdate(pin.id, { title, content, category, color, outlineColor, iconUrl, iconName });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -208,20 +201,94 @@ export function PinSidebar({
           {!PRESET_COLORS.includes(color) && (
             <p className="text-xs text-zinc-500">Custom: {color}</p>
           )}
+          {iconUrl && !iconName && (
+            <p className="text-[10px] uppercase tracking-wide text-zinc-500 leading-relaxed">
+              Custom icons keep their own colours. Pick a gallery icon to colour it with the pin.
+            </p>
+          )}
+        </div>
+
+        {/* Outline */}
+        <div className="flex flex-col gap-2">
+          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Outline</label>
+          <div
+            className={`flex items-center gap-1.5 flex-wrap ${outlineApplies ? "" : "opacity-40 pointer-events-none"}`}
+            aria-disabled={!outlineApplies}
+          >
+            {/* None */}
+            <button
+              type="button"
+              onClick={() => setOutlineColor(null)}
+              className="w-6 h-6 border-2 relative overflow-hidden bg-zinc-800 transition-all hover:scale-110"
+              style={{ borderColor: outlineColor === null ? "#ffffff" : "#52525b" }}
+              aria-label="No outline"
+              aria-pressed={outlineColor === null}
+              title="No outline"
+            >
+              <span
+                aria-hidden
+                className="absolute left-1/2 top-1/2 w-[140%] h-0.5 bg-red-500 -translate-x-1/2 -translate-y-1/2 -rotate-45"
+              />
+            </button>
+            {OUTLINE_PRESETS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setOutlineColor(c)}
+                className="w-6 h-6 border-2 transition-all hover:scale-110"
+                style={{
+                  backgroundColor: c,
+                  borderColor: outlineColor === c ? "#3b82f6" : "#52525b",
+                }}
+                aria-label={`Set outline ${c}`}
+                aria-pressed={outlineColor === c}
+              />
+            ))}
+            <label
+              className="w-6 h-6 border-2 border-dashed border-zinc-600 flex items-center justify-center cursor-pointer hover:border-zinc-400 overflow-hidden relative transition-colors"
+              style={
+                outlineColor && !OUTLINE_PRESETS.includes(outlineColor)
+                  ? { backgroundColor: outlineColor, borderStyle: "solid", borderColor: "#3b82f6" }
+                  : undefined
+              }
+              title="Custom outline colour"
+            >
+              <span className="text-zinc-400 text-xs leading-none select-none mix-blend-difference">+</span>
+              <input
+                type="color"
+                value={outlineColor ?? "#ffffff"}
+                onChange={(e) => setOutlineColor(e.target.value)}
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+              />
+            </label>
+          </div>
+          {!outlineApplies && (
+            <p className="text-[10px] uppercase tracking-wide text-zinc-500 leading-relaxed">
+              Outlines apply to the default pin and gallery icons, not custom uploads.
+            </p>
+          )}
         </div>
 
         <IconUploader
           currentIconUrl={iconUrl}
           color={color}
-          galleryIcon={galleryIcon}
+          outlineColor={outlineColor}
+          iconName={iconName}
+          iconBody={iconBody}
           onUpload={(url) => {
             setIconUrl(url);
-            setGalleryIcon(null);
+            setIconName(null);
+            setIconBody(null);
           }}
-          onPickGallery={setGalleryIcon}
+          onPickGallery={(icon: GalleryIcon) => {
+            setIconName(iconRef(icon.style, icon.name));
+            setIconBody(icon.body);
+            setIconUrl(null);
+          }}
           onClear={() => {
             setIconUrl(null);
-            setGalleryIcon(null);
+            setIconName(null);
+            setIconBody(null);
           }}
         />
 
@@ -265,16 +332,36 @@ export function PinSidebar({
         >
           {saving ? "Saving…" : "Save changes"}
         </Button>
-        <Button
-          variant="danger"
-          size="sm"
-          className="w-full"
-          onClick={() => {
-            if (confirm("Delete this pin?")) onDelete(pin.id);
-          }}
-        >
-          Delete Pin
-        </Button>
+        {/* Inline confirmation: native confirm() popups are blocked in some embedded browsers */}
+        {confirmingDelete ? (
+          <div className="flex flex-col gap-2" role="alert">
+            <p className="text-[10px] uppercase tracking-wide text-red-400 leading-relaxed">
+              Delete this pin? This can&apos;t be undone.
+            </p>
+            <div className="flex gap-2">
+              <Button variant="danger" size="sm" className="flex-1" onClick={() => onDelete(pin.id)}>
+                Delete
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="flex-1"
+                onClick={() => setConfirmingDelete(false)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button
+            variant="danger"
+            size="sm"
+            className="w-full"
+            onClick={() => setConfirmingDelete(true)}
+          >
+            Delete Pin
+          </Button>
+        )}
       </div>
     </aside>
   );

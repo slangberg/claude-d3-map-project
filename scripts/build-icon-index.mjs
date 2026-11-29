@@ -1,6 +1,7 @@
-// Builds public/icons/material/<style>.json from @material-design-icons/svg.
-// Each file maps icon name → inner SVG markup (all icons share viewBox 0 0 24 24),
-// so the editor's icon gallery can lazy-load one style at a time.
+// Builds src/generated/icons/<style>.json from @material-design-icons/svg.
+// Each file maps icon name → inner SVG markup (all icons share viewBox 0 0 24 24).
+// The server looks icons up by name to draw them inline; the editor's gallery
+// lazy-loads one style at a time through the same files (src/lib/materialIcons.ts).
 // Runs on postinstall; output is gitignored.
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -10,7 +11,7 @@ const STYLES = ["filled", "outlined", "round", "sharp"];
 
 const require = createRequire(import.meta.url);
 const pkgDir = path.dirname(require.resolve("@material-design-icons/svg/package.json"));
-const outDir = path.join(process.cwd(), "public", "icons", "material");
+const outDir = path.join(process.cwd(), "src", "generated", "icons");
 await mkdir(outDir, { recursive: true });
 
 for (const style of STYLES) {

@@ -3,15 +3,19 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { uploadAsset } from "@/lib/uploadAsset";
-import { GalleryIcon, iconLabel, tintedIconMarkup } from "@/lib/materialIcons";
+import { GalleryIcon, iconLabel, parseIconRef } from "@/lib/materialIcons";
 import { IconGallery } from "./IconGallery";
 
 interface IconUploaderProps {
+  /** Uploaded custom SVG (keeps its own colours) */
   currentIconUrl: string | null;
-  /** Gallery icon picked but not yet saved (uploaded on save, tinted with `color`) */
-  galleryIcon: GalleryIcon | null;
+  /** Gallery icon ref like "filled/park" and its markup (drawn in the pin colour) */
+  iconName: string | null;
+  iconBody: string | null;
   /** Pin colour, used to preview the default pin and gallery icons */
   color: string;
+  /** Outline for the preview (null = none) */
+  outlineColor: string | null;
   onUpload: (url: string) => void;
   onPickGallery: (icon: GalleryIcon) => void;
   onClear: () => void;
@@ -19,8 +23,10 @@ interface IconUploaderProps {
 
 export function IconUploader({
   currentIconUrl,
-  galleryIcon,
+  iconName,
+  iconBody,
   color,
+  outlineColor,
   onUpload,
   onPickGallery,
   onClear,
@@ -44,9 +50,9 @@ export function IconUploader({
     }
   };
 
-  const hasIcon = !!(galleryIcon || currentIconUrl);
-  const caption = galleryIcon
-    ? iconLabel(galleryIcon.name)
+  const hasIcon = !!(iconName || currentIconUrl);
+  const caption = iconName
+    ? iconLabel(parseIconRef(iconName)?.name ?? iconName)
     : currentIconUrl
       ? "Custom icon"
       : "Default pin";
@@ -60,19 +66,25 @@ export function IconUploader({
       <div className="flex items-stretch gap-2">
         {/* Preview tile */}
         <div className="w-9 h-9 shrink-0 border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center">
-          {galleryIcon ? (
+          {iconBody ? (
             <svg
               viewBox="0 0 24 24"
               className="w-6 h-6"
+              fill="currentColor"
+              stroke={outlineColor ?? "none"}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              paintOrder="stroke"
+              style={{ color, overflow: "visible" }}
               aria-hidden
-              dangerouslySetInnerHTML={{ __html: tintedIconMarkup(galleryIcon.body, color) }}
+              dangerouslySetInnerHTML={{ __html: iconBody }}
             />
           ) : currentIconUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={currentIconUrl} alt="Pin icon" className="w-6 h-6 object-contain" />
           ) : (
             <svg viewBox="-14 -14 28 28" className="w-5 h-5" aria-hidden>
-              <circle r={12} fill={color} />
+              <circle r={12} fill={color} stroke={outlineColor ?? "none"} strokeWidth={2} />
               <circle r={3} fill="white" />
             </svg>
           )}
@@ -109,7 +121,7 @@ export function IconUploader({
         )}
       </div>
       {error && <p className="text-xs text-red-400">{error}</p>}
-      {galleryOpen && <IconGallery color={color} selected={galleryIcon} onPick={onPickGallery} />}
+      {galleryOpen && <IconGallery color={color} selected={parseIconRef(iconName)} onPick={onPickGallery} />}
       <input
         ref={inputRef}
         type="file"

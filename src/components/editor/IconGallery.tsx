@@ -8,14 +8,13 @@ import {
   IconStyle,
   iconLabel,
   loadIconStyle,
-  tintedIconMarkup,
 } from "@/lib/materialIcons";
 
 const PAGE = 120;
 
 interface IconGalleryProps {
   color: string;
-  selected: GalleryIcon | null;
+  selected: { style: IconStyle; name: string } | null;
   onPick: (icon: GalleryIcon) => void;
 }
 
@@ -108,8 +107,10 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
                   <svg
                     viewBox="0 0 24 24"
                     className="w-6 h-6"
+                    fill="currentColor"
+                    style={{ color }}
                     aria-hidden
-                    dangerouslySetInnerHTML={{ __html: tintedIconMarkup(index[name], color) }}
+                    dangerouslySetInnerHTML={{ __html: index[name] }}
                   />
                 </button>
               );

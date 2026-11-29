@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/authz";
 import { MapEditor } from "@/components/editor/MapEditor";
-import { MapData, toIconAnchor } from "@/types";
+import { MapData } from "@/types";
+import { withIconBodies } from "@/lib/iconBodies";
 
 export default async function EditMapPage({
   params,
@@ -26,9 +27,8 @@ export default async function EditMapPage({
     ...map,
     createdAt: map.createdAt.toISOString(),
     updatedAt: map.updatedAt.toISOString(),
-    pins: map.pins.map((p) => ({
+    pins: (await withIconBodies(map.pins)).map((p) => ({
       ...p,
-      iconAnchor: toIconAnchor(p.iconAnchor),
       createdAt: undefined as unknown as string,
       updatedAt: undefined as unknown as string,
     })),

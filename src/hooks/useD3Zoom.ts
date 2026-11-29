@@ -33,6 +33,8 @@ export function useD3Zoom(
         select(svgRef.current!)
           .select<SVGGElement>("#zoom-group")
           .attr("transform", event.transform.toString());
+        // Pins read this to counter-scale, so they shrink as the map zooms in
+        svgRef.current!.style.setProperty("--zoom-k", String(event.transform.k));
         options?.onTransformChange?.(event.transform);
       });
 

@@ -42,9 +42,12 @@ This is a Next.js 16 App Router app (TypeScript, Tailwind CSS) for building embe
 - When serializing Prisma results to `MapData`, `createdAt`/`updatedAt` on pins are stripped (they're `DateTime` objects not needed client-side).
 - All interactive components (`MapEditor`, `MapViewer`, `ViewerCanvas`, hooks) are `"use client"`.
 
-### Pin icon upload
+### Pin icons
 
-Custom pin icons must be SVG (uploaded with kind `icon`; SVGs with scripts or event handlers are rejected). They are rendered as `<image href={iconUrl} x={-16} y={-32} width={32} height={32}>` inside the SVG coordinate system, so they scale with zoom automatically.
+A pin has at most one icon, either a custom upload or a gallery icon (the API rejects both at once; setting one clears the other). Both are drawn by `src/components/ui/PinGraphic.tsx` inside the SVG coordinate system, so they scale with zoom automatically.
+
+- **Custom upload** (`iconUrl`): SVG uploaded with kind `icon` (SVGs with scripts or event handlers are rejected), drawn as `<image href={iconUrl} x={-16} y={-32} width={32} height={32}>`. Keeps its own colours; the pin colour doesn't affect it.
+- **Gallery icon** (`iconName`, e.g. `"filled/park"`): from `@material-design-icons/svg`. `scripts/build-icon-index.mjs` (postinstall) generates `src/generated/icons/<style>.json` (gitignored). The server looks the name up (`src/lib/iconBodies.ts`) and passes the markup to the client as `pin.iconBody`; it's drawn inline with `fill="currentColor"` and `color: pin.color`, centred on the pin point, so changing the pin colour recolours it. Nothing is uploaded; names are validated against the bundled set, never user-supplied markup.
 
 ### Tooltip positioning
 

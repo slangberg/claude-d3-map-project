@@ -3,6 +3,7 @@
 import { useRef, useState, useCallback } from "react";
 import { MapData, PinData } from "@/types";
 import { useD3Zoom } from "@/hooks/useD3Zoom";
+import { pinSizeVars } from "@/components/ui/PinGraphic";
 import { PinOverlay } from "./PinOverlay";
 import { Tooltip } from "./Tooltip";
 import { PinListPanel } from "../editor/PinListPanel";
@@ -102,7 +103,7 @@ export function ViewerCanvas({ map }: ViewerCanvasProps) {
     <div
       ref={containerRef}
       className="relative w-full h-full overflow-hidden bg-zinc-950 outline-none"
-      style={{ cursor: grabbing ? "grabbing" : "grab" }}
+      style={{ cursor: grabbing ? "grabbing" : "grab", ...pinSizeVars(map) }}
       onPointerDown={() => setGrabbing(true)}
       onPointerUp={() => setGrabbing(false)}
       onPointerLeave={() => setGrabbing(false)}

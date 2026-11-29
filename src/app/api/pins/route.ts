@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { deleteUnreferencedAssets, findReadyAsset } from "@/lib/assets";
+import { getIconBody, withIconBodies } from "@/lib/iconBodies";
 import { findOwnedMap, findOwnedPin, getCurrentUser, notFound, unauthorized } from "@/lib/authz";
 
 const optionalString = (v: unknown) => (typeof v === "string" ? v : undefined);
-const optionalAnchor = (v: unknown) => (v === "bottom" || v === "center" ? v : undefined);
+const HEX_COLOR = /^#[0-9a-fA-F]{3,8}$/;
+/** Outline colour: undefined = not provided, null = no outline, else a hex colour; "invalid" = reject. */
+function outlineColorInput(data: Record<string, unknown>): string | null | undefined | "invalid" {
+  if (!("outlineColor" in data)) return undefined;
+  const v = data.outlineColor;
+  if (v === null) return null;
+  return typeof v === "string" && HEX_COLOR.test(v) ? v : "invalid";
+}
 const optionalNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 export async function POST(req: Request) {
@@ -22,8 +30,21 @@ export async function POST(req: Request) {
     const map = await findOwnedMap(body.mapId, user.id);
     if (!map) return notFound();
 
+    // A pin has either an uploaded icon or a gallery icon, never both.
+    const outlineColor = outlineColorInput(body);
+    if (outlineColor === "invalid") {
+      return NextResponse.json({ error: "Invalid outline colour" }, { status: 400 });
+    }
+
     const iconUrl = body.iconUrl ?? null;
+    const iconName = body.iconName ?? null;
+    if (iconUrl !== null && iconName !== null) {
+      return NextResponse.json({ error: "Choose one icon" }, { status: 400 });
+    }
     if (iconUrl !== null && !(await findReadyAsset(iconUrl, "icon", user.id))) {
+      return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
+    }
+    if (iconName !== null && !(await getIconBody(iconName))) {
       return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
     }
 
@@ -36,14 +57,16 @@ export async function POST(req: Request) {
         title: optionalString(body.title) || "New Pin",
         content: optionalString(body.content) ?? "",
         iconUrl,
-        iconAnchor: optionalAnchor(body.iconAnchor),
+        iconName,
+        outlineColor: outlineColor ?? null,
         category: optionalString(body.category) ?? "",
         color: optionalString(body.color) || "#ef4444",
         order: count,
       },
     });
 
-    return NextResponse.json(pin, { status: 201 });
+    const [withBody] = await withIconBodies([pin]);
+    return NextResponse.json(withBody, { status: 201 });
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Failed to create pin" }, { status: 500 });
@@ -59,10 +82,26 @@ export async function PUT(req: Request) {
     const existing = await findOwnedPin(id, user.id);
     if (!existing) return notFound();
 
-    const changingIcon = "iconUrl" in data;
-    if (changingIcon && data.iconUrl != null && !(await findReadyAsset(data.iconUrl, "icon", user.id))) {
+    const outlineColor = outlineColorInput(data);
+    if (outlineColor === "invalid") {
+      return NextResponse.json({ error: "Invalid outline colour" }, { status: 400 });
+    }
+
+    // A pin has either an uploaded icon or a gallery icon, never both: setting
+    // one clears the other.
+    if (data.iconUrl != null && data.iconName != null) {
+      return NextResponse.json({ error: "Choose one icon" }, { status: 400 });
+    }
+    if (data.iconUrl != null && !(await findReadyAsset(data.iconUrl, "icon", user.id))) {
       return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
     }
+    if (data.iconName != null && !(await getIconBody(data.iconName))) {
+      return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
+    }
+    let iconUrl: string | null | undefined = "iconUrl" in data ? (data.iconUrl ?? null) : undefined;
+    let iconName: string | null | undefined = "iconName" in data ? (data.iconName ?? null) : undefined;
+    if (iconName) iconUrl = null;
+    if (iconUrl) iconName = null;
 
     // Only these fields can change; mapId, order and ids can't be set here.
     const pin = await prisma.pin.update({
@@ -74,15 +113,17 @@ export async function PUT(req: Request) {
         content: optionalString(data.content),
         category: optionalString(data.category),
         color: optionalString(data.color),
-        iconAnchor: optionalAnchor(data.iconAnchor),
-        ...(changingIcon && { iconUrl: data.iconUrl ?? null }),
+        ...(outlineColor !== undefined && { outlineColor }),
+        ...(iconUrl !== undefined && { iconUrl }),
+        ...(iconName !== undefined && { iconName }),
       },
     });
 
     if (existing.iconUrl && existing.iconUrl !== pin.iconUrl) {
       await deleteUnreferencedAssets([existing.iconUrl]);
     }
-    return NextResponse.json(pin);
+    const [withBody] = await withIconBodies([pin]);
+    return NextResponse.json(withBody);
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Failed to update pin" }, { status: 500 });

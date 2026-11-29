@@ -15,6 +15,9 @@ model Map {
   backgroundUrl    String
   backgroundWidth  Int
   backgroundHeight Int
+  /// Pin size relative to the map at zoom 1, and the largest it grows to when zooming out
+  pinSize          Float    @default(2)
+  pinMaxSize       Float    @default(2)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   pins             Pin[]
@@ -26,21 +29,23 @@ model Map {
 }
 
 model Pin {
-  id        String   @id @default(uuid())
-  mapId     String
-  map       Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
-  xPercent  Float
-  yPercent  Float
-  iconUrl   String?
-  /// "bottom": icon sits above the point (marker shape) · "center": icon centred on it
-  iconAnchor String  @default("bottom")
-  title     String
-  content   String   @default("")
-  category  String   @default("")
-  color     String   @default("#ef4444")
-  order     Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  mapId        String
+  map          Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  xPercent     Float
+  yPercent     Float
+  iconUrl      String?
+  /// Gallery icon by reference, e.g. "filled/park"; drawn inline in the pin colour. Mutually exclusive with iconUrl.
+  iconName     String?
+  title        String
+  content      String   @default("")
+  category     String   @default("")
+  color        String   @default("#ef4444")
+  /// Outline colour for the default dot and gallery icons; null = no outline
+  outlineColor String?
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([mapId, order])
 }
