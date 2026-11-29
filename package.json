@@ -7,13 +7,15 @@
     "build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && node scripts/build-icon-index.mjs",
     "db:migrate": "prisma migrate dev",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "icons": "node scripts/build-icon-index.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",
     "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "@material-design-icons/svg": "^0.14.15",
     "@prisma/client": "^5.22.0",
     "better-auth": "^1.7.28",
     "d3-selection": "^3.0.0",

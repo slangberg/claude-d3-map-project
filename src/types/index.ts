@@ -1,9 +1,17 @@
+export type IconAnchor = "bottom" | "center";
+
+export const toIconAnchor = (v: string): IconAnchor => (v === "center" ? "center" : "bottom");
+
+/** Top-left offset of a 32×32 pin icon relative to the pin point. */
+export const iconOffsetY = (anchor: IconAnchor) => (anchor === "center" ? -16 : -32);
+
 export interface PinData {
   id: string;
   mapId: string;
   xPercent: number;
   yPercent: number;
   iconUrl: string | null;
+  iconAnchor: IconAnchor;
   title: string;
   content: string;
   category: string;

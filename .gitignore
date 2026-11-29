@@ -49,3 +49,6 @@ next-env.d.ts
 # old SQLite database from before the move to Postgres
 /prisma/dev.db
 /prisma/dev.db-journal
+
+# generated icon gallery index (scripts/build-icon-index.mjs)
+/public/icons/material/

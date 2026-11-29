@@ -23,6 +23,12 @@ export function useD3Zoom(
     const zoomBehavior = zoom<SVGSVGElement, unknown>()
       .scaleExtent([0.5, 8])
       .clickDistance(4)
+      // Don't start a pan when pressing on a pin that's being dragged
+      .filter((event) => {
+        if ((event.ctrlKey && event.type !== "wheel") || event.button) return false;
+        if (event.type === "wheel") return true;
+        return !(event.target as Element | null)?.closest?.("[data-pin-drag]");
+      })
       .on("zoom", (event) => {
         select(svgRef.current!)
           .select<SVGGElement>("#zoom-group")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import { MapData, PinData } from "@/types";
 import { EditorCanvas } from "./EditorCanvas";
@@ -18,11 +18,28 @@ export function MapEditor({ initialMap }: MapEditorProps) {
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [showEmbed, setShowEmbed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [movingPinId, setMovingPinId] = useState<string | null>(null);
+
+  // Any selection change ends position editing
+  const selectPin = useCallback((id: string | null) => {
+    setSelectedPinId(id);
+    setMovingPinId(null);
+  }, []);
+
+  useEffect(() => {
+    if (!movingPinId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMovingPinId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [movingPinId]);
 
   const selectedPin = map.pins.find((p) => p.id === selectedPinId) ?? null;
   const allCategories = [...new Set(map.pins.map((p) => p.category).filter(Boolean))];
 
   const handleCanvasClick = async (xPercent: number, yPercent: number) => {
+    if (movingPinId) return; // no new pins while repositioning
     const res = await fetch("/api/pins", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -46,6 +63,10 @@ export function MapEditor({ initialMap }: MapEditorProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, ...data }),
     });
+    if (!res.ok) {
+      const { error } = await res.json().catch(() => ({}));
+      throw new Error(error ?? "Couldn't save the pin");
+    }
     const updated: PinData = await res.json();
     setMap((prev) => ({
       ...prev,
@@ -73,7 +94,7 @@ export function MapEditor({ initialMap }: MapEditorProps) {
   const handlePinDelete = async (id: string) => {
     await fetch(`/api/pins?id=${id}`, { method: "DELETE" });
     setMap((prev) => ({ ...prev, pins: prev.pins.filter((p) => p.id !== id) }));
-    setSelectedPinId(null);
+    selectPin(null);
   };
 
   const handleTitleSave = async () => {
@@ -125,8 +146,9 @@ export function MapEditor({ initialMap }: MapEditorProps) {
           backgroundHeight={map.backgroundHeight}
           pins={map.pins}
           selectedPinId={selectedPinId}
+          movingPinId={movingPinId}
           onCanvasClick={handleCanvasClick}
-          onPinSelect={setSelectedPinId}
+          onPinSelect={selectPin}
           onPinDragEnd={handlePinDragEnd}
         />
         <PinSidebar
@@ -134,7 +156,11 @@ export function MapEditor({ initialMap }: MapEditorProps) {
           allCategories={allCategories}
           onUpdate={handlePinUpdate}
           onDelete={handlePinDelete}
-          onClose={() => setSelectedPinId(null)}
+          onClose={() => selectPin(null)}
+          isMoving={!!selectedPin && movingPinId === selectedPin.id}
+          onToggleMoving={() =>
+            setMovingPinId((cur) => (cur ? null : selectedPinId))
+          }
         />
       </div>
     </div>

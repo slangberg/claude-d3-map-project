@@ -1,7 +1,7 @@
 "use client";
 
 import { usePinDrag } from "@/hooks/usePinDrag";
-import { PinData } from "@/types";
+import { PinData, iconOffsetY } from "@/types";
 
 interface PinMarkerProps {
   pin: PinData;
@@ -9,6 +9,8 @@ interface PinMarkerProps {
   mapWidth: number;
   mapHeight: number;
   isSelected: boolean;
+  /** normal: click to select · moving: draggable · locked: dimmed, inert */
+  mode: "normal" | "moving" | "locked";
   onSelect: (id: string) => void;
   onDragEnd: (id: string, xPercent: number, yPercent: number) => void;
 }
@@ -19,6 +21,7 @@ export function PinMarker({
   mapWidth,
   mapHeight,
   isSelected,
+  mode,
   onSelect,
   onDragEnd,
 }: PinMarkerProps) {
@@ -31,40 +34,54 @@ export function PinMarker({
     svgRef,
   });
 
+  const moving = mode === "moving";
+  const locked = mode === "locked";
+
   return (
     <g
       transform={`translate(${svgX}, ${svgY})`}
-      style={{ cursor: "grab" }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
+      data-pin-drag={moving ? "" : undefined}
+      opacity={locked ? 0.3 : 1}
+      style={{
+        cursor: moving ? "move" : "pointer",
+        pointerEvents: locked ? "none" : undefined,
+        transition: "opacity 150ms",
+      }}
+      onPointerDown={moving ? onPointerDown : undefined}
+      onPointerMove={moving ? onPointerMove : undefined}
+      onPointerUp={moving ? onPointerUp : undefined}
       onClick={(e) => {
         e.stopPropagation();
-        onSelect(pin.id);
+        // Click fired at the end of a drag must not reset moving mode
+        if (!moving) onSelect(pin.id);
       }}
     >
       {isSelected && (
         <circle
           r={22}
           fill="none"
-          stroke="#3b82f6"
+          stroke={moving ? "#f59e0b" : "#3b82f6"}
           strokeWidth={2}
           strokeDasharray="4 2"
           opacity={0.8}
         />
       )}
       {pin.iconUrl ? (
-        <image
-          href={pin.iconUrl}
-          x={-16}
-          y={-32}
-          width={32}
-          height={32}
-          style={{ pointerEvents: "none" }}
-        />
+        <>
+          {/* Invisible hit area: the image itself ignores pointer events */}
+          <rect x={-16} y={iconOffsetY(pin.iconAnchor)} width={32} height={32} fill="transparent" />
+          <image
+            href={pin.iconUrl}
+            x={-16}
+            y={iconOffsetY(pin.iconAnchor)}
+            width={32}
+            height={32}
+            style={{ pointerEvents: "none" }}
+          />
+        </>
       ) : (
         <>
-          <circle r={12} fill={isSelected ? "#3b82f6" : pin.color} stroke="white" strokeWidth={2} />
+          <circle r={12} fill={isSelected ? "#3b82f6" : pin.color} />
           <circle r={3} fill="white" />
         </>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { PinData } from "@/types";
+import { PinData, iconOffsetY } from "@/types";
 
 interface PinDotProps {
   pin: PinData;
@@ -26,21 +26,23 @@ export function PinDot({ pin, mapWidth, mapHeight, isActive, onClick }: PinDotPr
         <circle r={20} fill="rgba(59,130,246,0.2)" stroke="#3b82f6" strokeWidth={1.5} />
       )}
       {pin.iconUrl ? (
-        <image
-          href={pin.iconUrl}
-          x={-16}
-          y={-32}
-          width={32}
-          height={32}
-          style={{ pointerEvents: "none" }}
-        />
+        <>
+          {/* Invisible hit area: the image itself ignores pointer events */}
+          <rect x={-16} y={iconOffsetY(pin.iconAnchor)} width={32} height={32} fill="transparent" />
+          <image
+            href={pin.iconUrl}
+            x={-16}
+            y={iconOffsetY(pin.iconAnchor)}
+            width={32}
+            height={32}
+            style={{ pointerEvents: "none" }}
+          />
+        </>
       ) : (
         <>
           <circle
             r={12}
             fill={isActive ? "#3b82f6" : pin.color}
-            stroke="white"
-            strokeWidth={2}
           />
           <circle r={3} fill="white" />
         </>

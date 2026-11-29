@@ -32,6 +32,8 @@ model Pin {
   xPercent  Float
   yPercent  Float
   iconUrl   String?
+  /// "bottom": icon sits above the point (marker shape) · "center": icon centred on it
+  iconAnchor String  @default("bottom")
   title     String
   content   String   @default("")
   category  String   @default("")

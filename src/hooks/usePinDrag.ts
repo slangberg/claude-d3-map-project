@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useCallback } from "react";
-import { zoomTransform } from "d3-zoom";
+import { pointer } from "d3-selection";
 
 interface UsePinDragOptions {
   pinId: string;
@@ -28,15 +28,13 @@ export function usePinDrag({ pinId, onDragEnd, svgRef }: UsePinDragOptions) {
       e.stopPropagation();
 
       const svg = svgRef.current;
-      const rect = svg.getBoundingClientRect();
       const vb = svg.viewBox.baseVal;
-      const t = zoomTransform(svg);
+      const zoomGroup = svg.querySelector<SVGGElement>("#zoom-group");
+      if (!zoomGroup) return;
 
-      // Screen → SVG viewBox → invert zoom → content coordinates
-      const svgX = ((e.clientX - rect.left) / rect.width) * vb.width;
-      const svgY = ((e.clientY - rect.top) / rect.height) * vb.height;
-      const contentX = (svgX - t.x) / t.k;
-      const contentY = (svgY - t.y) / t.k;
+      // Screen → content coords via the group's CTM (accounts for viewBox,
+      // preserveAspectRatio letterboxing, and the d3 zoom transform)
+      const [contentX, contentY] = pointer(e, zoomGroup);
 
       const xPercent = (contentX / vb.width) * 100;
       const yPercent = (contentY / vb.height) * 100;

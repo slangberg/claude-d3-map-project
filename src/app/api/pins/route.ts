@@ -4,6 +4,7 @@ import { deleteUnreferencedAssets, findReadyAsset } from "@/lib/assets";
 import { findOwnedMap, findOwnedPin, getCurrentUser, notFound, unauthorized } from "@/lib/authz";
 
 const optionalString = (v: unknown) => (typeof v === "string" ? v : undefined);
+const optionalAnchor = (v: unknown) => (v === "bottom" || v === "center" ? v : undefined);
 const optionalNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 export async function POST(req: Request) {
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
         title: optionalString(body.title) || "New Pin",
         content: optionalString(body.content) ?? "",
         iconUrl,
+        iconAnchor: optionalAnchor(body.iconAnchor),
         category: optionalString(body.category) ?? "",
         color: optionalString(body.color) || "#ef4444",
         order: count,
@@ -72,6 +74,7 @@ export async function PUT(req: Request) {
         content: optionalString(data.content),
         category: optionalString(data.category),
         color: optionalString(data.color),
+        iconAnchor: optionalAnchor(data.iconAnchor),
         ...(changingIcon && { iconUrl: data.iconUrl ?? null }),
       },
     });

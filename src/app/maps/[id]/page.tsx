@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/authz";
 import { MapViewer } from "@/components/viewer/MapViewer";
 import { EmbedCodeBox } from "@/components/ui/EmbedCodeBox";
-import { MapData } from "@/types";
+import { MapData, toIconAnchor } from "@/types";
 
 export default async function MapPreviewPage({
   params,
@@ -30,6 +30,7 @@ export default async function MapPreviewPage({
     updatedAt: map.updatedAt.toISOString(),
     pins: map.pins.map((p) => ({
       ...p,
+      iconAnchor: toIconAnchor(p.iconAnchor),
       createdAt: undefined as unknown as string,
       updatedAt: undefined as unknown as string,
     })),

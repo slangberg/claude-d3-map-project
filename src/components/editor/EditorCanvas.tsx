@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-import { zoomTransform } from "d3-zoom";
+import { pointer } from "d3-selection";
 import { PinData } from "@/types";
 import { PinMarker } from "./PinMarker";
 import { PinListPanel } from "./PinListPanel";
@@ -14,6 +14,7 @@ interface EditorCanvasProps {
   backgroundHeight: number;
   pins: PinData[];
   selectedPinId: string | null;
+  movingPinId: string | null;
   onCanvasClick: (xPercent: number, yPercent: number) => void;
   onPinSelect: (id: string) => void;
   onPinDragEnd: (id: string, xPercent: number, yPercent: number) => void;
@@ -25,6 +26,7 @@ export function EditorCanvas({
   backgroundHeight,
   pins,
   selectedPinId,
+  movingPinId,
   onCanvasClick,
   onPinSelect,
   onPinDragEnd,
@@ -34,17 +36,12 @@ export function EditorCanvas({
   const { zoomIn, zoomOut, resetZoom, centerOn } = useD3Zoom(svgRef);
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (!svgRef.current) return;
-    const rect = svgRef.current.getBoundingClientRect();
-    const t = zoomTransform(svgRef.current);
+    const zoomGroup = svgRef.current?.querySelector<SVGGElement>("#zoom-group");
+    if (!zoomGroup) return;
 
-    // Screen → SVG viewBox coordinates
-    const svgX = ((e.clientX - rect.left) / rect.width) * backgroundWidth;
-    const svgY = ((e.clientY - rect.top) / rect.height) * backgroundHeight;
-
-    // Invert the zoom/pan transform to get content coordinates
-    const contentX = (svgX - t.x) / t.k;
-    const contentY = (svgY - t.y) / t.k;
+    // Screen → content coords via the group's CTM (accounts for viewBox,
+    // preserveAspectRatio letterboxing, and the d3 zoom transform)
+    const [contentX, contentY] = pointer(e, zoomGroup);
 
     const xPercent = (contentX / backgroundWidth) * 100;
     const yPercent = (contentY / backgroundHeight) * 100;
@@ -54,7 +51,7 @@ export function EditorCanvas({
   return (
     <div
       className="flex-1 overflow-hidden bg-zinc-950 relative"
-      style={{ cursor: grabbing ? "grabbing" : "crosshair" }}
+      style={{ cursor: grabbing ? "grabbing" : movingPinId ? "default" : "crosshair" }}
       onPointerDown={() => setGrabbing(true)}
       onPointerUp={() => setGrabbing(false)}
       onPointerLeave={() => setGrabbing(false)}
@@ -77,7 +74,10 @@ export function EditorCanvas({
             height={backgroundHeight}
             preserveAspectRatio="xMidYMid meet"
           />
-          {pins.map((pin) => (
+          {/* Moving pin renders last so it sits above the others */}
+          {[...pins]
+            .sort((a, b) => Number(a.id === movingPinId) - Number(b.id === movingPinId))
+            .map((pin) => (
             <PinMarker
               key={pin.id}
               pin={pin}
@@ -85,6 +85,7 @@ export function EditorCanvas({
               mapWidth={backgroundWidth}
               mapHeight={backgroundHeight}
               isSelected={pin.id === selectedPinId}
+              mode={!movingPinId ? "normal" : pin.id === movingPinId ? "moving" : "locked"}
               onSelect={onPinSelect}
               onDragEnd={onPinDragEnd}
             />
