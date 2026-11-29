@@ -41,7 +41,7 @@ For launch, third-party sign-in was deferred in favor of email + password, accep
 
 ## Vercel over AWS: the road not taken
 
-An AWS deployment was designed and built first, and it's preserved on the [`infra/aws-cdk`](https://github.com/slangberg/claude-d3-map-project/tree/infra/aws-cdk) branch. It's infrastructure-as-code with the **AWS CDK** (TypeScript):
+An AWS deployment was designed and built first, and it's preserved on the [`infra/aws-cdk`](https://github.com/slangberg/pinscape/tree/infra/aws-cdk) branch. It's infrastructure-as-code with the **AWS CDK** (TypeScript):
 
 ```mermaid
 flowchart LR
