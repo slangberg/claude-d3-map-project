@@ -36,11 +36,28 @@ const trustedOrigins = [
   ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
 ];
 
+// Off Vercel (local dev or a local production build), also trust the app
+// itself on any localhost port, so `npm run dev -- -p 4000` etc. just work.
+// Never applies on Vercel, where the list above is exact.
+const isLocal = !process.env.VERCEL;
+function localhostOrigin(request?: Request): string[] {
+  const origin = request?.headers.get("origin");
+  if (!isLocal || !origin) return [];
+  try {
+    const url = new URL(origin);
+    const isLoopback = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    return url.protocol === "http:" && isLoopback && url.origin === origin ? [origin] : [];
+  } catch {
+    return [];
+  }
+}
+
 export const auth = betterAuth({
   baseURL:
     process.env.BETTER_AUTH_URL ??
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
-  trustedOrigins,
+  // Called per request; Better Auth also always trusts its own baseURL.
+  trustedOrigins: async (request) => [...trustedOrigins, ...localhostOrigin(request)],
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   socialProviders: {
     ...(google && { google }),
