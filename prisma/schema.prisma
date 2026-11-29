@@ -42,6 +42,8 @@ model Pin {
   category     String   @default("")
   color        String   @default("#ef4444")
   /// Outline colour for the default dot and gallery icons; null = no outline
+  /// Hotspot over something in the background: a solid dot in the editor, not drawn in the viewer/embed
+  invisible   Boolean  @default(false)
   outlineColor String?
   order        Int      @default(0)
   createdAt    DateTime @default(now())

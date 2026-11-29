@@ -13,6 +13,8 @@ export interface PinData {
   content: string;
   category: string;
   color: string;
+  /** Hotspot only: drawn as a solid dot in the editor, invisible (but clickable) in the viewer */
+  invisible: boolean;
   /** Outline for the default dot and gallery icons; null = no outline */
   outlineColor: string | null;
   order: number;

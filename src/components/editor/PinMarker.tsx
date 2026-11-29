@@ -70,7 +70,7 @@ export function PinMarker({
           opacity={0.8}
         />
       )}
-      <PinGraphic pin={pin} />
+      <PinGraphic pin={pin} editing />
       </g>
     </g>
   );

@@ -48,6 +48,7 @@ export function PinSidebar({
   const [iconUrl, setIconUrl] = useState<string | null>(null);
   const [iconName, setIconName] = useState<string | null>(null);
   const [iconBody, setIconBody] = useState<string | null>(null);
+  const [invisible, setInvisible] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -59,6 +60,7 @@ export function PinSidebar({
       setCategory(pin.category ?? "");
       setColor(pin.color);
       setOutlineColor(pin.outlineColor);
+      setInvisible(pin.invisible);
       setIconUrl(pin.iconUrl);
       setIconName(pin.iconName);
       setIconBody(pin.iconBody);
@@ -77,6 +79,7 @@ export function PinSidebar({
       category !== (pin.category ?? "") ||
       color !== pin.color ||
       outlineColor !== pin.outlineColor ||
+      invisible !== pin.invisible ||
       iconUrl !== pin.iconUrl ||
       iconName !== pin.iconName);
 
@@ -86,7 +89,7 @@ export function PinSidebar({
     setSaveError(null);
     try {
       // A pin has an uploaded icon or a gallery icon, never both
-      await onUpdate(pin.id, { title, content, category, color, outlineColor, iconUrl, iconName });
+      await onUpdate(pin.id, { title, content, category, color, outlineColor, invisible, iconUrl, iconName });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -167,6 +170,22 @@ export function PinSidebar({
             className="w-full border-2 border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-blue-500 focus:outline-none transition-colors"
           />
         </div>
+
+        {/* Invisible */}
+        <label className="flex items-start gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={invisible}
+            onChange={(e) => setInvisible(e.target.checked)}
+            className="mt-0.5"
+          />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Invisible pin</span>
+            <span className="text-[10px] uppercase tracking-wide text-zinc-600 leading-relaxed">
+              Shown as a dot here, hidden in the embed. Use it over things already on the map.
+            </span>
+          </span>
+        </label>
 
         {/* Color */}
         <div className="flex flex-col gap-2">

@@ -18,9 +18,11 @@ interface ActiveTooltip {
 
 interface ViewerCanvasProps {
   map: MapData;
+  /** Show the small "Pinscape" mark (embeds only) */
+  showBrand?: boolean;
 }
 
-export function ViewerCanvas({ map }: ViewerCanvasProps) {
+export function ViewerCanvas({ map, showBrand = false }: ViewerCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeTooltip, setActiveTooltip] = useState<ActiveTooltip | null>(null);
@@ -160,6 +162,18 @@ export function ViewerCanvas({ map }: ViewerCanvasProps) {
         />
       )}
 
+
+      {/* Brand mark */}
+      {showBrand && (
+        <a
+          href="https://www.pinscape.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute bottom-3 left-3 text-[10px] tracking-wide text-white/70 hover:text-white hover:underline [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]"
+        >
+          Pinscape
+        </a>
+      )}
 
       {/* Zoom controls */}
       <div className="absolute bottom-4 right-4 flex flex-col gap-1">

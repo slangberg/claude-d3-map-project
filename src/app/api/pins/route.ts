@@ -13,6 +13,7 @@ function outlineColorInput(data: Record<string, unknown>): string | null | undef
   if (v === null) return null;
   return typeof v === "string" && HEX_COLOR.test(v) ? v : "invalid";
 }
+const optionalBoolean = (v: unknown) => (typeof v === "boolean" ? v : undefined);
 const optionalNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 export async function POST(req: Request) {
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
         iconUrl,
         iconName,
         outlineColor: outlineColor ?? null,
+        invisible: optionalBoolean(body.invisible) ?? false,
         category: optionalString(body.category) ?? "",
         color: optionalString(body.color) || "#ef4444",
         order: count,
@@ -113,6 +115,7 @@ export async function PUT(req: Request) {
         content: optionalString(data.content),
         category: optionalString(data.category),
         color: optionalString(data.color),
+        invisible: optionalBoolean(data.invisible),
         ...(outlineColor !== undefined && { outlineColor }),
         ...(iconUrl !== undefined && { iconUrl }),
         ...(iconName !== undefined && { iconName }),

@@ -21,9 +21,24 @@ export const pinSizeVars = (m: { pinSize: number; pinMaxSize: number }) =>
  */
 export function PinGraphic({
   pin,
+  editing = false,
 }: {
-  pin: Pick<PinData, "iconUrl" | "iconBody" | "color" | "outlineColor">;
+  pin: Pick<PinData, "iconUrl" | "iconBody" | "color" | "outlineColor" | "invisible">;
+  /** In the editor, invisible pins show as a solid dot */
+  editing?: boolean;
 }) {
+  if (pin.invisible) {
+    // Still clickable in the viewer, just not drawn
+    return (
+      <circle
+        r={12}
+        fill={editing ? pin.color : "transparent"}
+        stroke={editing ? (pin.outlineColor ?? "none") : "none"}
+        strokeWidth={2}
+      />
+    );
+  }
+
   if (pin.iconBody) {
     return (
       <>
