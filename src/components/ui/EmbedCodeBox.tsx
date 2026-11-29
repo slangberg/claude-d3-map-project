@@ -1,19 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "./Button";
 
 interface EmbedCodeBoxProps {
   mapId: string;
 }
 
+// The origin never changes, so there is nothing to subscribe to.
+const subscribe = () => () => {};
+
 export function EmbedCodeBox({ mapId }: EmbedCodeBoxProps) {
   const [copied, setCopied] = useState(false);
 
-  const embedUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/embed/${mapId}`
-      : `/embed/${mapId}`;
+  // "" on the server and during hydration (so the HTML matches), then the
+  // real origin. Reading window during render caused a hydration mismatch.
+  const origin = useSyncExternalStore(
+    subscribe,
+    () => window.location.origin,
+    () => "",
+  );
+  const embedUrl = `${origin}/embed/${mapId}`;
 
   const code = `<iframe\n  src="${embedUrl}"\n  width="800"\n  height="600"\n  frameborder="0"\n  allowfullscreen\n  style="border:none; max-width:100%;"\n></iframe>`;
 
