@@ -12,7 +12,7 @@ brew install postgresql@17 && brew services start postgresql@17 && createdb svgm
 npm install                 # also generates the Prisma client
 cp .env.example .env        # then edit DATABASE_URL, BETTER_AUTH_SECRET, …
 npx prisma migrate deploy   # create the tables
-npm run dev                 # http://localhost:3000
+npm run dev                 # http://localhost:3001
 ```
 
 Generate a local auth secret with `openssl rand -base64 32`. With `AUTH_EMAIL_PASSWORD=true` you can sign up with any email; no email is sent. With the `R2_*` variables unset, uploads are stored in `.uploads/` using the same flow as production.

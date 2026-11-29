@@ -123,7 +123,7 @@ npx prisma migrate deploy   # create the tables
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3001](http://localhost:3001).
 
 Set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and `AUTH_EMAIL_PASSWORD=true` to sign up with email and password. Google and Apple sign-in need provider setup (see `launch-plan/02-accounts.md`).
 
@@ -132,7 +132,7 @@ Leave the `R2_*` variables unset locally and uploads are stored in `.uploads/` i
 ## Commands
 
 ```bash
-npm run dev          # Start dev server (http://localhost:3000)
+npm run dev          # Start dev server (http://localhost:3001)
 npm run build        # Apply pending migrations, then production build + type check
 npm run start        # Serve the production build
 npm run lint         # ESLint

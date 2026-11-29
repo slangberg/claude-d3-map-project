@@ -10,7 +10,7 @@ Keep your replies extremely concise and focus on the key information. No unnsear
 ## Commands
 
 ```bash
-npm run dev          # start dev server (http://localhost:3000)
+npm run dev          # start dev server (http://localhost:3001)
 npm run build        # production build + type check
 npm run lint         # ESLint
 
