@@ -53,3 +53,7 @@ Tooltips are HTML `<div>` elements positioned absolutely over the viewer contain
 ### File uploads
 
 `src/lib/storage.ts` stores files in Cloudflare R2 when the `R2_*` env vars are set, and in `.uploads/` (served by `/api/uploads/local/[...key]`) otherwise; the local driver refuses to run on Vercel. Every upload is an `Asset` row (`pending` → `ready`). Maps and pins only accept URLs of `ready` assets (`src/lib/assets.ts`), and files are deleted when no map or pin references them.
+
+### Accounts and authorization
+
+Better Auth (`src/lib/auth.ts`) with sign-in methods enabled by env vars: email + password (`AUTH_EMAIL_PASSWORD=true`, the only one in use) and Google/Apple (code ready, not configured). Apple's client secret is a JWT signed from the `.p8` key at startup (`src/lib/apple.ts`). **Every API route and editor page must check ownership with `src/lib/authz.ts`** (`getCurrentUser`, `findOwnedMap`, `findOwnedPin`); other users' maps/pins return 404. `src/proxy.ts` only does convenience redirects. `/maps/[id]`, `/embed/[id]` and `GET /api/maps/[id]` are public by link. Maps and pins may only use the same user's `ready` assets (`findReadyAsset(url, kind, userId)`).

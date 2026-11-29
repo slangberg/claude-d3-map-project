@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/authz";
 import { MapViewer } from "@/components/viewer/MapViewer";
 import { EmbedCodeBox } from "@/components/ui/EmbedCodeBox";
 import { MapData } from "@/types";
@@ -18,6 +19,10 @@ export default async function MapPreviewPage({
   });
 
   if (!map) notFound();
+
+  // The map is public by link; only its owner sees the Edit button.
+  const user = await getCurrentUser();
+  const isOwner = !!user && map.userId === user.id;
 
   const mapData: MapData = {
     ...map,
@@ -38,12 +43,14 @@ export default async function MapPreviewPage({
         </Link>
         <span className="text-zinc-700 text-sm">/</span>
         <h1 className="flex-1 text-sm font-medium text-zinc-200 truncate">{map.title}</h1>
-        <Link
-          href={`/maps/${id}/edit`}
-          className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 transition-colors"
-        >
-          Edit
-        </Link>
+        {isOwner && (
+          <Link
+            href={`/maps/${id}/edit`}
+            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 transition-colors"
+          >
+            Edit
+          </Link>
+        )}
       </header>
 
       <div className="flex flex-1 overflow-hidden">

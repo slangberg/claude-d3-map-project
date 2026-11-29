@@ -16,32 +16,38 @@ About 30 minutes, done by you. Each step lists the values the app needs. Put the
 | `DATABASE_URL` | Pooled connection string (host contains `-pooler`) |
 | `DATABASE_URL_UNPOOLED` | Direct connection string, used for migrations |
 
-## Cloudflare (R2 + domain)
-- [ ] Sign up and **add your domain** (buy it through Cloudflare, or move the DNS of one you own)
-- [ ] Create R2 buckets: `svgmap-uploads` (production) and `svgmap-uploads-dev`
-- [ ] Production bucket → Settings → **Custom domain**: `cdn.<your domain>`. Dev bucket → enable the **r2.dev** public URL
-- [ ] Each bucket → Settings → **CORS policy**:
+## Cloudflare (R2)
+Done with Cloudflare's `cf` CLI (`npx cf@latest auth login` first).
 
-```json
-[
-  {
-    "AllowedOrigins": ["http://localhost:3000", "https://<your-app-domain>", "https://*.vercel.app"],
-    "AllowedMethods": ["PUT"],
-    "AllowedHeaders": ["content-type"],
-    "MaxAgeSeconds": 3600
-  }
-]
+| | Production | Previews + local |
+|---|---|---|
+| Bucket | `map-assets` | `map-assets-dev` |
+| Public URL (r2.dev, until there's a domain) | `https://pub-54f6119bcd5541df9ae3ee8dd0a72aad.r2.dev` | `https://pub-f31cdc011988438499fa1bd6cb247bb7.r2.dev` |
+| CORS (PUT; `content-type`, `cache-control`) | `https://claude-d3-map-project.vercel.app` | localhost:3000/3005 and all `*-sam-s-projects-6450feaf.vercel.app` previews |
+
+```bash
+npx cf@latest r2 buckets create --name map-assets-dev
+npx cf@latest r2 buckets domains managed update <bucket> --enabled --force
+npx cf@latest r2 buckets cors update <bucket> --rules @cors.json --force
 ```
 
-- [ ] R2 → **Manage API tokens** → create a token with *Object Read & Write* on both buckets
+- [x] Buckets, public r2.dev URLs and CORS
+- [ ] R2 API token (*Object Read & Write* on both buckets), created in the dashboard: R2 → Manage API tokens
+- [ ] **Before launch:** add a domain to Cloudflare, connect `cdn.<domain>` to `map-assets`, and switch `ASSET_PUBLIC_BASE_URL` (r2.dev URLs are rate-limited and meant for development)
 
-| Env var | Value |
-|---|---|
-| `R2_ACCOUNT_ID` | Cloudflare account ID |
-| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | From the API token |
-| `R2_BUCKET` | `svgmap-uploads` (prod) or `svgmap-uploads-dev` |
-| `ASSET_PUBLIC_BASE_URL` | `https://cdn.<your domain>` (prod) or the dev bucket's `https://pub-….r2.dev` URL |
+| Env var | Production (Vercel) | Preview (Vercel) and local `.env` |
+|---|---|---|
+| `R2_ACCOUNT_ID` | your account ID (`npx cf@latest auth whoami`) | same |
+| `R2_BUCKET` | `map-assets` | `map-assets-dev` |
+| `ASSET_PUBLIC_BASE_URL` | prod r2.dev URL above | dev r2.dev URL above |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | from the API token (sensitive) | same |
+
+Secrets go in with prompts, so they never appear in shell history:
+
+```bash
+npx vercel@latest env add R2_ACCESS_KEY_ID --environment production,preview --sensitive
+npx vercel@latest env add R2_SECRET_ACCESS_KEY --environment production,preview --sensitive
+```
 
 ## OAuth apps (needed in phase 2)
-- [ ] GitHub → Settings → Developer settings → **OAuth Apps**: one for local (`http://localhost:3000`) and one for production. Callback: `<app URL>/api/auth/callback/github`
-- [ ] Google Cloud console → **Credentials → OAuth client ID** (web app). Callback: `<app URL>/api/auth/callback/google`
+See [02-accounts.md](02-accounts.md#to-do-you-turn-on-sign-in-in-vercel) for the callback URLs and the `vercel env add` commands.

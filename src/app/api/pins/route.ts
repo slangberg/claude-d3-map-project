@@ -1,30 +1,42 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { deleteUnreferencedAssets, findReadyAsset } from "@/lib/assets";
+import { findOwnedMap, findOwnedPin, getCurrentUser, notFound, unauthorized } from "@/lib/authz";
+
+const optionalString = (v: unknown) => (typeof v === "string" ? v : undefined);
+const optionalNumber = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 
 export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   try {
     const body = await req.json();
-    const { mapId, xPercent, yPercent, title, content, iconUrl, category, color } = body;
-
-    if (!mapId || xPercent == null || yPercent == null) {
+    const xPercent = optionalNumber(body.xPercent);
+    const yPercent = optionalNumber(body.yPercent);
+    if (xPercent === undefined || yPercent === undefined) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
-    if (iconUrl != null && !(await findReadyAsset(iconUrl, "icon"))) {
+
+    const map = await findOwnedMap(body.mapId, user.id);
+    if (!map) return notFound();
+
+    const iconUrl = body.iconUrl ?? null;
+    if (iconUrl !== null && !(await findReadyAsset(iconUrl, "icon", user.id))) {
       return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
     }
 
-    const count = await prisma.pin.count({ where: { mapId } });
+    const count = await prisma.pin.count({ where: { mapId: map.id } });
     const pin = await prisma.pin.create({
       data: {
-        mapId,
-        xPercent: Number(xPercent),
-        yPercent: Number(yPercent),
-        title: title || "New Pin",
-        content: content || "",
-        iconUrl: iconUrl ?? null,
-        category: category || "",
-        color: color || "#ef4444",
+        mapId: map.id,
+        xPercent,
+        yPercent,
+        title: optionalString(body.title) || "New Pin",
+        content: optionalString(body.content) ?? "",
+        iconUrl,
+        category: optionalString(body.category) ?? "",
+        color: optionalString(body.color) || "#ef4444",
         order: count,
       },
     });
@@ -37,37 +49,35 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  try {
-    const body = await req.json();
-    const { id, ...data } = body;
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
 
-    if (!id) {
-      return NextResponse.json({ error: "Missing pin id" }, { status: 400 });
-    }
+  try {
+    const { id, ...data } = await req.json();
+    const existing = await findOwnedPin(id, user.id);
+    if (!existing) return notFound();
 
     const changingIcon = "iconUrl" in data;
-    if (changingIcon && data.iconUrl != null && !(await findReadyAsset(data.iconUrl, "icon"))) {
+    if (changingIcon && data.iconUrl != null && !(await findReadyAsset(data.iconUrl, "icon", user.id))) {
       return NextResponse.json({ error: "Invalid icon" }, { status: 400 });
     }
-    const previous = changingIcon
-      ? await prisma.pin.findUnique({ where: { id }, select: { iconUrl: true } })
-      : null;
 
+    // Only these fields can change; mapId, order and ids can't be set here.
     const pin = await prisma.pin.update({
-      where: { id },
+      where: { id: existing.id },
       data: {
-        ...(data.xPercent != null && { xPercent: Number(data.xPercent) }),
-        ...(data.yPercent != null && { yPercent: Number(data.yPercent) }),
-        ...(data.title != null && { title: data.title }),
-        ...(data.content != null && { content: data.content }),
-        ...("iconUrl" in data && { iconUrl: data.iconUrl }),
-        ...(data.category != null && { category: data.category }),
-        ...(data.color != null && { color: data.color }),
+        xPercent: optionalNumber(data.xPercent),
+        yPercent: optionalNumber(data.yPercent),
+        title: optionalString(data.title),
+        content: optionalString(data.content),
+        category: optionalString(data.category),
+        color: optionalString(data.color),
+        ...(changingIcon && { iconUrl: data.iconUrl ?? null }),
       },
     });
 
-    if (previous?.iconUrl && previous.iconUrl !== pin.iconUrl) {
-      await deleteUnreferencedAssets([previous.iconUrl]);
+    if (existing.iconUrl && existing.iconUrl !== pin.iconUrl) {
+      await deleteUnreferencedAssets([existing.iconUrl]);
     }
     return NextResponse.json(pin);
   } catch (err) {
@@ -77,19 +87,14 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
 
-    if (!id) {
-      return NextResponse.json({ error: "Missing pin id" }, { status: 400 });
-    }
+  const id = new URL(req.url).searchParams.get("id");
+  const existing = await findOwnedPin(id, user.id);
+  if (!existing) return notFound();
 
-    const pin = await prisma.pin.delete({ where: { id } });
-    await deleteUnreferencedAssets([pin.iconUrl]);
-    return new NextResponse(null, { status: 204 });
-  } catch (err) {
-    console.error(err);
-    return NextResponse.json({ error: "Failed to delete pin" }, { status: 500 });
-  }
+  await prisma.pin.delete({ where: { id: existing.id } });
+  await deleteUnreferencedAssets([existing.iconUrl]);
+  return new NextResponse(null, { status: 204 });
 }

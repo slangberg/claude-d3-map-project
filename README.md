@@ -10,6 +10,7 @@ A Next.js web application for creating and embedding interactive SVG infographic
 - Pan and zoom the map via D3-powered interactions
 - Click a pin to open a tooltip with its details
 - Copy a one-line `<iframe>` embed code to drop the map into any website
+- Accounts (email + password; Google and Apple sign-in ready to switch on); each user edits only their own maps, while map pages and embeds stay public by link
 - Uploads go straight from the browser to object storage (Cloudflare R2), with a local disk fallback for development
 
 ## Tech Stack
@@ -22,6 +23,7 @@ A Next.js web application for creating and embedding interactive SVG infographic
 | Zoom/Pan | d3-zoom |
 | File storage | Cloudflare R2 (S3 API, presigned uploads) |
 | Image dimensions | image-size |
+| Auth | Better Auth (Prisma adapter) |
 | Hosting | Vercel |
 
 ## Project Structure
@@ -120,6 +122,8 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+Set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and `AUTH_EMAIL_PASSWORD=true` to sign up with email and password. Google and Apple sign-in need provider setup (see `launch-plan/02-accounts.md`).
 
 Leave the `R2_*` variables unset locally and uploads are stored in `.uploads/` instead, using the same presign → upload → complete flow as production.
 

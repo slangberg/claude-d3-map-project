@@ -31,4 +31,4 @@ Flow: `POST /api/uploads/presign` → browser `PUT`s the file to storage → `PO
 
 ## Done when
 - [x] `npm run build` passes, and a local production build works end to end (create map → upload → pins → embed)
-- [ ] A Vercel preview deploy works against Neon and R2 (needs phase 0)
+- [x] A Vercel preview deploy works against Neon and R2

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser, unauthorized } from "@/lib/authz";
 import { presignUpload } from "@/lib/storage";
 import { isAssetKind, UPLOAD_RULES } from "@/lib/uploads";
 
@@ -9,6 +10,9 @@ import { isAssetKind, UPLOAD_RULES } from "@/lib/uploads";
  * pending Asset, and return a short-lived URL to PUT the file to.
  */
 export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   try {
     const { kind, contentType, size } = await req.json();
 
@@ -29,7 +33,7 @@ export async function POST(req: Request) {
     }
 
     const key = `${kind}s/${uuidv4()}.${ext}`;
-    const asset = await prisma.asset.create({ data: { key, kind, contentType, size } });
+    const asset = await prisma.asset.create({ data: { key, kind, contentType, size, userId: user.id } });
     const upload = await presignUpload(key, contentType, size);
 
     return NextResponse.json({ assetId: asset.id, ...upload });

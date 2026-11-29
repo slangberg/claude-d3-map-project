@@ -1,5 +1,6 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/authz";
 import { MapEditor } from "@/components/editor/MapEditor";
 import { MapData } from "@/types";
 
@@ -10,8 +11,12 @@ export default async function EditMapPage({
 }) {
   const { id } = await params;
 
-  const map = await prisma.map.findUnique({
-    where: { id },
+  const user = await getCurrentUser();
+  if (!user) redirect(`/sign-in?next=/maps/${id}/edit`);
+
+  // Only the owner can edit; anyone else gets a 404.
+  const map = await prisma.map.findFirst({
+    where: { id, userId: user.id },
     include: { pins: { orderBy: { order: "asc" } } },
   });
 

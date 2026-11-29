@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser, unauthorized } from "@/lib/authz";
 import { deleteObjects, publicUrl, readObject } from "@/lib/storage";
 import { imageDimensions, matchesContentType, unsafeSvgReason, UPLOAD_RULES } from "@/lib/uploads";
 
@@ -9,13 +10,16 @@ import { imageDimensions, matchesContentType, unsafeSvgReason, UPLOAD_RULES } fr
  * Anything that fails validation is deleted.
  */
 export async function POST(req: Request) {
+  const user = await getCurrentUser();
+  if (!user) return unauthorized();
+
   const { assetId } = await req.json().catch(() => ({}));
   if (typeof assetId !== "string") {
     return NextResponse.json({ error: "Missing assetId" }, { status: 400 });
   }
 
   const asset = await prisma.asset.findUnique({ where: { id: assetId } });
-  if (!asset) {
+  if (!asset || asset.userId !== user.id) {
     return NextResponse.json({ error: "Upload not found" }, { status: 404 });
   }
   if (asset.status === "ready") {

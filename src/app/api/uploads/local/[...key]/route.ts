@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/authz";
 import { isValidKey, readLocalObject, storageDriver, writeLocalObject } from "@/lib/storage";
 
 /**
@@ -19,10 +20,11 @@ export async function PUT(req: Request, { params }: Params) {
   const key = await resolveKey(params);
   if (!key) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  // Like a presigned URL: only an upload that was presigned (and not yet
-  // completed) may be written, with the declared content type.
+  // Like a presigned URL: only the uploader may write an upload that was
+  // presigned (and not yet completed), with the declared content type.
+  const user = await getCurrentUser();
   const asset = await prisma.asset.findUnique({ where: { key } });
-  if (!asset || asset.status !== "pending") {
+  if (!user || !asset || asset.status !== "pending" || asset.userId !== user.id) {
     return NextResponse.json({ error: "Upload not allowed" }, { status: 403 });
   }
   if (req.headers.get("content-type") !== asset.contentType) {
