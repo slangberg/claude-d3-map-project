@@ -39,13 +39,24 @@ export async function DELETE(_req: Request, { params }: Params) {
   const user = await getCurrentUser();
   if (!user) return unauthorized();
   const { id } = await params;
-  if (!(await findOwnedMap(id, user.id))) return notFound();
 
-  const map = await prisma.map.delete({
-    where: { id },
-    select: { backgroundUrl: true, pins: { select: { iconUrl: true } } },
+  // Note the map's files before deleting it.
+  const map = await prisma.map.findFirst({
+    where: { id, userId: user.id },
+    select: { id: true, backgroundUrl: true, pins: { select: { iconUrl: true } } },
   });
-  // Pins cascade with the map; then remove files nothing else uses.
-  await deleteUnreferencedAssets([map.backgroundUrl, ...map.pins.map((p) => p.iconUrl)]);
+  if (!map) return notFound();
+
+  // Deletes the map; its pins cascade.
+  await prisma.map.delete({ where: { id: map.id } });
+
+  // Then remove its images from storage, unless another map or pin uses them.
+  // The map is already gone, so a storage hiccup is logged rather than failing
+  // the request; any file left behind is an orphan for the cleanup job.
+  try {
+    await deleteUnreferencedAssets([map.backgroundUrl, ...map.pins.map((p) => p.iconUrl)]);
+  } catch (err) {
+    console.error(`Map ${map.id} deleted, but removing its files failed:`, err);
+  }
   return new NextResponse(null, { status: 204 });
 }

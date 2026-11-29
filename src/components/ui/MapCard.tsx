@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MapSummary } from "@/types";
+import { DeleteMapButton } from "./DeleteMapButton";
 
 interface MapCardProps {
   map: MapSummary;
@@ -34,6 +35,9 @@ export function MapCard({ map }: MapCardProps) {
           >
             Edit
           </Link>
+        </div>
+        <div className="mt-3 flex justify-end">
+          <DeleteMapButton mapId={map.id} mapTitle={map.title} />
         </div>
       </div>
     </div>

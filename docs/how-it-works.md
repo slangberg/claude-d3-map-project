@@ -86,6 +86,7 @@ The editor ([`MapEditor`](../src/components/editor/MapEditor.tsx)) keeps the map
 | Edit pin details | `PUT /api/pins` | Saved from the sidebar |
 | Delete a pin | `DELETE /api/pins?id=…` | Removed from the list |
 | Rename the map | `PUT /api/maps/[id]` | Saved when the title field loses focus |
+| Delete the map | `DELETE /api/maps/[id]` | Two-step confirm on the map card or in the editor toolbar; removes the map, its pins, and its images from storage |
 
 Every one of these routes checks that the signed-in user owns the map (see [Security](security.md)).
 

@@ -7,6 +7,7 @@ import { EditorCanvas } from "./EditorCanvas";
 import { PinSidebar } from "./PinSidebar";
 import { Button } from "@/components/ui/Button";
 import { EmbedCodeBox } from "@/components/ui/EmbedCodeBox";
+import { DeleteMapButton } from "@/components/ui/DeleteMapButton";
 
 interface MapEditorProps {
   initialMap: MapData;
@@ -97,7 +98,7 @@ export function MapEditor({ initialMap }: MapEditorProps) {
           value={map.title}
           onChange={(e) => setMap((prev) => ({ ...prev, title: e.target.value }))}
           onBlur={handleTitleSave}
-          className="flex-1 font-bold text-zinc-100 bg-transparent border-b-2 border-transparent hover:border-zinc-700 focus:border-blue-500 focus:outline-none px-1 py-0.5 text-sm transition-colors"
+          className="flex-1 min-w-0 font-bold text-zinc-100 bg-transparent border-b-2 border-transparent hover:border-zinc-700 focus:border-blue-500 focus:outline-none px-1 py-0.5 text-sm transition-colors"
           placeholder="Map title"
         />
         {saving && <span className="text-[10px] uppercase tracking-widest text-zinc-600">Saving…</span>}
@@ -107,6 +108,8 @@ export function MapEditor({ initialMap }: MapEditorProps) {
         <Button variant="secondary" size="sm" onClick={() => setShowEmbed((v) => !v)}>
           {showEmbed ? "Hide Embed" : "Embed"}
         </Button>
+        <span className="text-zinc-700">·</span>
+        <DeleteMapButton mapId={map.id} mapTitle={map.title} redirectTo="/" compact />
       </header>
 
       {showEmbed && (
