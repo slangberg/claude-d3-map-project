@@ -1,4 +1,4 @@
-# SVG Map Builder
+# Pinscape
 
 A Next.js web application for creating and embedding interactive SVG infographic maps. Upload a background image, place annotated pins on it, and share the result as an embeddable iframe.
 

@@ -6,6 +6,8 @@ import { SignInForm } from "@/components/auth/SignInForm";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Sign in" };
+
 /** Only same-site paths, so ?next= can't redirect to another site. */
 function safeNext(next: string | string[] | undefined): string {
   return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
@@ -25,7 +27,7 @@ export default async function SignInPage({
     <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-xs uppercase tracking-widest transition-colors">
-          ← SVG Map Builder
+          ← Pinscape
         </Link>
         <div className="mt-4 border-2 border-zinc-800 bg-zinc-900 p-6">
           <h1 className="text-base font-black text-zinc-100 uppercase tracking-widest mb-1">Sign in</h1>

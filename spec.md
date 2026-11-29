@@ -1,4 +1,4 @@
-# SVG Map Builder — Specification
+# Pinscape (formerly SVG Map Builder) — Specification
 
 ## Overview
 

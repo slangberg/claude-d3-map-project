@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SVG Map Builder",
-  description: "Create embeddable interactive SVG infographic maps",
+  title: { default: "Pinscape", template: "%s · Pinscape" },
+  description: "Turn any image into an interactive, zoomable map with pins, and embed it anywhere.",
+  applicationName: "Pinscape",
 };
 
 export default function RootLayout({

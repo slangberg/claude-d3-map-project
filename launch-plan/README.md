@@ -1,6 +1,6 @@
 # Launch Plan: Vercel + Neon + R2
 
-How SVG Map Builder goes from a local prototype to a live product. The goal is to ship and focus on the product, so this plan uses managed platforms set up through their dashboards and CLIs rather than infrastructure-as-code.
+How Pinscape (formerly SVG Map Builder) goes from a local prototype to a live product. The goal is to ship and focus on the product, so this plan uses managed platforms set up through their dashboards and CLIs rather than infrastructure-as-code.
 
 (An AWS version of this plan, with CDK infrastructure, is on the `infra/aws-cdk` branch.)
 

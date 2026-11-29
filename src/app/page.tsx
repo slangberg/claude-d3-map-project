@@ -16,7 +16,7 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-zinc-950">
       <header className="bg-zinc-900 border-b-2 border-zinc-800 px-6 py-4 flex items-center justify-between gap-3">
-        <h1 className="text-base font-black text-zinc-100 uppercase tracking-widest">SVG Map Builder</h1>
+        <h1 className="text-base font-black text-zinc-100 uppercase tracking-widest">Pinscape</h1>
         {user ? (
           <div className="flex items-center gap-3">
             <Link href="/maps/new" className={primaryLink}>
