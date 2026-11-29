@@ -10,9 +10,9 @@ How Pinscape (formerly SVG Map Builder) goes from a local prototype to a live pr
 |---|---|---|
 | App hosting | **Vercel**: Next.js runs natively, with a preview deploy per branch | $0 on Hobby (non-commercial), $20/month on Pro |
 | Database | **Neon** Postgres, with a database branch per preview deploy | $0 (free tier, pauses when idle) |
-| Uploads | **Cloudflare R2**: browser uploads through presigned URLs, served from `cdn.<domain>` | $0 up to 10 GB, no egress fees |
+| Uploads | **Cloudflare R2**: browser uploads through presigned URLs, served from `cdn.pinscape.io` | $0 up to 10 GB, no egress fees |
 | Accounts | **Better Auth**: email + password now; Google + Apple later. Users stored in our Postgres | $0 |
-| Domain | Needed for R2 in production (`r2.dev` URLs are rate-limited, for testing only) | ~$10/year |
+| Domain | `pinscape.io`: app at `www.pinscape.io` (Vercel), uploads at `cdn.pinscape.io` (R2). Registered at Vercel, DNS on Cloudflare | $46/year renewal |
 
 ## Phases
 

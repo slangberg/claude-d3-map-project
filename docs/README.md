@@ -2,7 +2,7 @@
 
 Pinscape turns any image into an interactive map. Upload a picture, such as a floor plan, campus map, trail map or fantasy world, drop annotated pins on it, and embed the result on any website with one line of HTML. Visitors can zoom, pan and click pins for details.
 
-**Live:** https://claude-d3-map-project.vercel.app
+**Live:** https://www.pinscape.io
 
 ```mermaid
 flowchart LR

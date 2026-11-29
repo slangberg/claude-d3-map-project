@@ -41,7 +41,7 @@ The editor shows the image with a crosshair cursor. Clicking anywhere adds a pin
 Each map has a public preview page with the embed code ready to copy:
 
 ```html
-<iframe src="https://claude-d3-map-project.vercel.app/embed/<map-id>" width="800" height="600" frameborder="0" allowfullscreen style="border:none; max-width:100%;"></iframe>
+<iframe src="https://www.pinscape.io/embed/<map-id>" width="800" height="600" frameborder="0" allowfullscreen style="border:none; max-width:100%;"></iframe>
 ```
 
 Only the owner sees the **Edit** button; everyone else gets a read-only view.

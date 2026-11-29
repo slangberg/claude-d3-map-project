@@ -73,7 +73,7 @@ Turning those runs into a committed test suite (and a CI job) is the first item 
 
 - **Previews share production's database.** Turning on Neon's per-preview branching would isolate them.
 - **No email verification or password reset** until an email provider is added.
-- **Uploads use `r2.dev` URLs**, which are rate-limited and meant for development, until a custom domain is connected.
+- **Preview uploads use the dev bucket's `r2.dev` URL**, which is rate-limited; production serves from `cdn.pinscape.io`.
 - **Rate limiting** is per serverless instance.
 - **Large raster images load whole;** there's no deep-zoom tiling.
 - **The embed layout renders its own `<html>`** inside the root layout. Browsers merge the two and it works, but the markup is invalid; moving the embed route into its own route group with a separate root layout would fix it.

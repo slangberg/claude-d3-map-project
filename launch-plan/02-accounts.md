@@ -24,7 +24,7 @@ Sign-in with Better Auth, an owner on every map, and ownership enforced in every
 
 ## Sign-in in production: email + password (current)
 - [x] `BETTER_AUTH_SECRET` set for Production and Preview
-- [x] `BETTER_AUTH_URL` set for Production (`https://claude-d3-map-project.vercel.app`); previews use their own URL automatically
+- [x] `BETTER_AUTH_URL` set for Production (`https://www.pinscape.io`), with the old `claude-d3-map-project.vercel.app` address kept in `BETTER_AUTH_TRUSTED_ORIGINS`; previews use their own URL automatically
 - [x] `AUTH_EMAIL_PASSWORD=true` for Production and Preview
 
 Limits until an email provider (e.g. Resend) is added:
@@ -39,8 +39,8 @@ The code is ready; each provider appears on the sign-in page as soon as its env 
 1. [Google Cloud console](https://console.cloud.google.com/) → create (or pick) a project.
 2. **APIs & Services → OAuth consent screen** (Google Auth Platform → Branding/Audience): user type **External**, app name, support email. Scopes: `openid`, `email`, `profile` (non-sensitive, so no Google review needed). Publish the app when you're ready for anyone to sign in; while it's in *Testing*, only listed test users can.
 3. **Credentials → Create credentials → OAuth client ID → Web application**:
-   - Authorized JavaScript origins: `https://claude-d3-map-project.vercel.app`, `http://localhost:3000`
-   - Authorized redirect URIs: `https://claude-d3-map-project.vercel.app/api/auth/callback/google`, `http://localhost:3000/api/auth/callback/google`
+   - Authorized JavaScript origins: `https://www.pinscape.io`, `http://localhost:3000`
+   - Authorized redirect URIs: `https://www.pinscape.io/api/auth/callback/google`, `http://localhost:3000/api/auth/callback/google`
 4. Add the client ID and secret to Vercel (each command asks for the value):
 
 ```bash
@@ -56,8 +56,8 @@ Needs a paid [Apple Developer Program](https://developer.apple.com/programs/) me
 1. **Identifiers → App IDs → +**: an App ID (e.g. `com.<you>.svgmap`) with **Sign in with Apple** enabled. Apple requires one as the "primary" ID even for a website.
 2. **Identifiers → Services IDs → +**: e.g. `com.<you>.svgmap.web`. This is the `APPLE_CLIENT_ID`. Enable **Sign in with Apple → Configure**:
    - Primary App ID: the one from step 1
-   - Domains: `claude-d3-map-project.vercel.app`
-   - Return URLs: `https://claude-d3-map-project.vercel.app/api/auth/callback/apple`
+   - Domains: `www.pinscape.io`
+   - Return URLs: `https://www.pinscape.io/api/auth/callback/apple`
 3. **Keys → +**: enable **Sign in with Apple** (configure it with the primary App ID), then **download the `.p8` file**. Apple only lets you download it once. Note the **Key ID**.
 4. Your **Team ID** is in the top-right of the developer portal (Membership details).
 5. Add to Vercel. The private key is read straight from the downloaded file, so it's never shown:

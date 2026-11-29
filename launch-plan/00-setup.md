@@ -22,8 +22,8 @@ Done with Cloudflare's `cf` CLI (`npx cf@latest auth login` first).
 | | Production | Previews + local |
 |---|---|---|
 | Bucket | `map-assets` | `map-assets-dev` |
-| Public URL (r2.dev, until there's a domain) | `https://pub-54f6119bcd5541df9ae3ee8dd0a72aad.r2.dev` | `https://pub-f31cdc011988438499fa1bd6cb247bb7.r2.dev` |
-| CORS (PUT; `content-type`, `cache-control`) | `https://claude-d3-map-project.vercel.app` | localhost:3000/3005 and all `*-sam-s-projects-6450feaf.vercel.app` previews |
+| Public URL | `https://cdn.pinscape.io` (R2 custom domain) | `https://pub-f31cdc011988438499fa1bd6cb247bb7.r2.dev` |
+| CORS (PUT; `content-type`, `cache-control`) | `https://www.pinscape.io`, `https://pinscape.io`, `https://claude-d3-map-project.vercel.app` | localhost:3000/3005 and all `*-sam-s-projects-6450feaf.vercel.app` previews |
 
 ```bash
 npx cf@latest r2 buckets create --name map-assets-dev
@@ -33,13 +33,13 @@ npx cf@latest r2 buckets cors update <bucket> --rules @cors.json --force
 
 - [x] Buckets, public r2.dev URLs and CORS
 - [ ] R2 API token (*Object Read & Write* on both buckets), created in the dashboard: R2 → Manage API tokens
-- [ ] **Before launch:** add a domain to Cloudflare, connect `cdn.<domain>` to `map-assets`, and switch `ASSET_PUBLIC_BASE_URL` (r2.dev URLs are rate-limited and meant for development)
+- [x] Domain: `pinscape.io` (registered at Vercel; DNS moved to Cloudflare so R2 can use it). `cdn.pinscape.io` is the `map-assets` custom domain; `ASSET_PUBLIC_BASE_URL` points at it
 
 | Env var | Production (Vercel) | Preview (Vercel) and local `.env` |
 |---|---|---|
 | `R2_ACCOUNT_ID` | your account ID (`npx cf@latest auth whoami`) | same |
 | `R2_BUCKET` | `map-assets` | `map-assets-dev` |
-| `ASSET_PUBLIC_BASE_URL` | prod r2.dev URL above | dev r2.dev URL above |
+| `ASSET_PUBLIC_BASE_URL` | `https://cdn.pinscape.io` | dev r2.dev URL above |
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | from the API token (sensitive) | same |
 
 Secrets go in with prompts, so they never appear in shell history:

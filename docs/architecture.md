@@ -20,7 +20,7 @@ flowchart LR
 
     subgraph Cloudflare
         R2[(R2 bucket)]
-        CDN[r2.dev / cdn domain]
+        CDN[cdn.pinscape.io]
     end
 
     UI -->|pages| PX --> RSC
@@ -110,7 +110,7 @@ launch-plan/                    The phased plan used to take the app to producti
 |---|---|---|---|
 | Trigger | `npm run dev` | Push to any branch | Push to `main` |
 | Database | Local Postgres | Neon | Neon |
-| Uploads | `.uploads/` on disk (or the dev R2 bucket) | `map-assets-dev` bucket | `map-assets` bucket |
-| Access | localhost | Behind Vercel sign-in | Public |
+| Uploads | `.uploads/` on disk (or the dev R2 bucket) | `map-assets-dev` bucket (r2.dev URL) | `map-assets` bucket via `cdn.pinscape.io` |
+| Access | localhost | Behind Vercel sign-in | Public at `www.pinscape.io` |
 
 Every Vercel build runs `prisma migrate deploy` before `next build`, so schema changes ship with the code that needs them.

@@ -2,7 +2,7 @@
 
 A Next.js web application for creating and embedding interactive SVG infographic maps. Upload a background image, place annotated pins on it, and share the result as an embeddable iframe.
 
-**Live:** https://claude-d3-map-project.vercel.app · **Docs:** [how it's built and how it works](docs/README.md)
+**Live:** https://www.pinscape.io · **Docs:** [how it's built and how it works](docs/README.md)
 
 ## Features
 
