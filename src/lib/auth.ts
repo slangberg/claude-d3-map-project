@@ -36,10 +36,10 @@ const trustedOrigins = [
   ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
 ];
 
-// Off Vercel (local dev or a local production build), also trust the app
-// itself on any localhost port, so `npm run dev -- -p 4000` etc. just work.
-// Never applies on Vercel, where the list above is exact.
-const isLocal = !process.env.VERCEL;
+// In local development, also trust the app itself on any localhost port, so
+// `npm run dev -- -p 4000` etc. just work. Never applies to production builds
+// (on Vercel or any other host), where the list above is exact.
+const isLocal = !process.env.VERCEL && process.env.NODE_ENV !== "production";
 function localhostOrigin(request?: Request): string[] {
   const origin = request?.headers.get("origin");
   if (!isLocal || !origin) return [];
