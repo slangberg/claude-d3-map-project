@@ -60,8 +60,8 @@ export function IconUploader({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Pin Icon</p>
-        <span className="text-[10px] uppercase tracking-widest text-zinc-600 truncate">{caption}</span>
+        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Pin Icon</p>
+        <span className="text-[10px] uppercase tracking-widest text-zinc-400 truncate">{caption}</span>
       </div>
       <div className="flex items-stretch gap-2">
         {/* Preview tile */}
@@ -112,7 +112,7 @@ export function IconUploader({
           <button
             type="button"
             onClick={onClear}
-            className="w-9 shrink-0 border-2 border-zinc-700 text-zinc-500 hover:text-red-400 hover:border-red-400/60 transition-colors text-base leading-none"
+            className="w-9 shrink-0 border-2 border-zinc-700 text-zinc-300 hover:text-red-400 hover:border-red-400/60 transition-colors text-base leading-none"
             aria-label="Remove icon"
             title="Use default pin"
           >

@@ -54,7 +54,7 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
           setLimit(PAGE);
         }}
         placeholder="Search icons… e.g. food, park"
-        className="w-full border-2 border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-blue-500 focus:outline-none transition-colors"
+        className="w-full border-2 border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none transition-colors"
       />
 
       <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Icon style">
@@ -71,7 +71,7 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
             className={`py-1 text-[9px] font-bold uppercase tracking-widest border-2 transition-colors ${
               style === s
                 ? "bg-zinc-700 border-zinc-500 text-zinc-100"
-                : "border-transparent text-zinc-500 hover:text-zinc-300"
+                : "border-transparent text-zinc-300 hover:text-zinc-300"
             }`}
           >
             {s}
@@ -83,9 +83,9 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
         {error ? (
           <p className="text-xs text-red-400 p-2">{error}</p>
         ) : !index ? (
-          <p className="text-[10px] uppercase tracking-widest text-zinc-600 p-2">Loading…</p>
+          <p className="text-[10px] uppercase tracking-widest text-zinc-400 p-2">Loading…</p>
         ) : shown.length === 0 ? (
-          <p className="text-[10px] uppercase tracking-widest text-zinc-600 p-2">No icons match</p>
+          <p className="text-[10px] uppercase tracking-widest text-zinc-400 p-2">No icons match</p>
         ) : (
           <div className="grid grid-cols-6 gap-1">
             {shown.map((name) => {
@@ -121,7 +121,7 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
           <button
             type="button"
             onClick={() => setLimit((l) => l + PAGE * 2)}
-            className="w-full mt-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-100 border-2 border-zinc-800 hover:border-zinc-600 transition-colors"
+            className="w-full mt-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-200 hover:text-zinc-100 border-2 border-zinc-800 hover:border-zinc-600 transition-colors"
           >
             Show more ({matches.length - shown.length})
           </button>

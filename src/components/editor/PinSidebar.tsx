@@ -100,7 +100,7 @@ export function PinSidebar({
   if (!pin) {
     return (
       <aside className="w-72 border-l-2 border-zinc-800 bg-zinc-900 flex items-center justify-center p-6">
-        <p className="text-xs text-zinc-600 text-center leading-relaxed uppercase tracking-wide">
+        <p className="text-xs text-zinc-400 text-center leading-relaxed uppercase tracking-wide">
           Click on the map to place a pin, or select an existing pin to edit it.
         </p>
       </aside>
@@ -120,7 +120,7 @@ export function PinSidebar({
         </div>
         <button
           onClick={onClose}
-          className="text-zinc-500 hover:text-zinc-300 text-lg leading-none transition-colors"
+          className="text-zinc-300 hover:text-white text-lg leading-none transition-colors"
           aria-label="Close"
         >
           &times;
@@ -144,7 +144,7 @@ export function PinSidebar({
 
         {/* Category */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Category</label>
+          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Category</label>
           {allCategories.length > 0 && (
             <div className="flex flex-wrap gap-1 mb-1">
               {allCategories.map((c) => (
@@ -155,7 +155,7 @@ export function PinSidebar({
                   className={`px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest border-2 transition-colors ${
                     category === c
                       ? "bg-blue-600 text-white border-blue-600"
-                      : "bg-zinc-800 text-zinc-400 border-zinc-700 hover:border-zinc-500 hover:text-zinc-200"
+                      : "bg-zinc-800 text-zinc-200 border-zinc-700 hover:border-zinc-500 hover:text-zinc-200"
                   }`}
                 >
                   {c}
@@ -167,7 +167,7 @@ export function PinSidebar({
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder={allCategories.length > 0 ? "Or type a new category…" : "e.g. Hotels, Restaurants…"}
-            className="w-full border-2 border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-blue-500 focus:outline-none transition-colors"
+            className="w-full border-2 border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none transition-colors"
           />
         </div>
 
@@ -180,8 +180,8 @@ export function PinSidebar({
             className="mt-0.5"
           />
           <span className="flex flex-col gap-0.5">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Invisible pin</span>
-            <span className="text-[10px] uppercase tracking-wide text-zinc-600 leading-relaxed">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Invisible pin</span>
+            <span className="text-[10px] uppercase tracking-wide text-zinc-400 leading-relaxed">
               Shown as a dot here, hidden in the embed. Use it over things already on the map.
             </span>
           </span>
@@ -189,7 +189,7 @@ export function PinSidebar({
 
         {/* Color */}
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Pin Color</label>
+          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Pin Color</label>
           <div className="flex items-center gap-1.5 flex-wrap">
             {PRESET_COLORS.map((c) => (
               <button
@@ -208,7 +208,7 @@ export function PinSidebar({
               className="w-6 h-6 border-2 border-dashed border-zinc-600 flex items-center justify-center cursor-pointer hover:border-zinc-400 overflow-hidden relative transition-colors"
               title="Custom color"
             >
-              <span className="text-zinc-400 text-xs leading-none select-none">+</span>
+              <span className="text-zinc-200 text-xs leading-none select-none">+</span>
               <input
                 type="color"
                 value={color}
@@ -218,10 +218,10 @@ export function PinSidebar({
             </label>
           </div>
           {!PRESET_COLORS.includes(color) && (
-            <p className="text-xs text-zinc-500">Custom: {color}</p>
+            <p className="text-xs text-zinc-300">Custom: {color}</p>
           )}
           {iconUrl && !iconName && (
-            <p className="text-[10px] uppercase tracking-wide text-zinc-500 leading-relaxed">
+            <p className="text-[10px] uppercase tracking-wide text-zinc-300 leading-relaxed">
               Custom icons keep their own colours. Pick a gallery icon to colour it with the pin.
             </p>
           )}
@@ -229,7 +229,7 @@ export function PinSidebar({
 
         {/* Outline */}
         <div className="flex flex-col gap-2">
-          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Outline</label>
+          <label className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Outline</label>
           <div
             className={`flex items-center gap-1.5 flex-wrap ${outlineApplies ? "" : "opacity-40 pointer-events-none"}`}
             aria-disabled={!outlineApplies}
@@ -272,7 +272,7 @@ export function PinSidebar({
               }
               title="Custom outline colour"
             >
-              <span className="text-zinc-400 text-xs leading-none select-none mix-blend-difference">+</span>
+              <span className="text-zinc-200 text-xs leading-none select-none mix-blend-difference">+</span>
               <input
                 type="color"
                 value={outlineColor ?? "#ffffff"}
@@ -282,7 +282,7 @@ export function PinSidebar({
             </label>
           </div>
           {!outlineApplies && (
-            <p className="text-[10px] uppercase tracking-wide text-zinc-500 leading-relaxed">
+            <p className="text-[10px] uppercase tracking-wide text-zinc-300 leading-relaxed">
               Outlines apply to the default pin and gallery icons, not custom uploads.
             </p>
           )}
@@ -314,10 +314,10 @@ export function PinSidebar({
         {/* Position */}
         <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Position</p>
-            <span className="font-mono text-[11px] tabular-nums text-zinc-400">
-              <span className="text-zinc-600">X</span> {pin.xPercent.toFixed(1)}%
-              <span className="text-zinc-600 ml-2">Y</span> {pin.yPercent.toFixed(1)}%
+            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Position</p>
+            <span className="font-mono text-[11px] tabular-nums text-zinc-200">
+              <span className="text-zinc-400">X</span> {pin.xPercent.toFixed(1)}%
+              <span className="text-zinc-400 ml-2">Y</span> {pin.yPercent.toFixed(1)}%
             </span>
           </div>
           <button
