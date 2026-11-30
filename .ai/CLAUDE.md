@@ -13,6 +13,7 @@ Keep your replies extremely concise and focus on the key information. No unnsear
 npm run dev          # start dev server (http://localhost:3001)
 npm run build        # production build + type check
 npm run lint         # ESLint
+npm run storybook    # component workshop (http://localhost:6006)
 
 npx prisma migrate dev --name <name>   # create + apply a DB migration
 npx prisma generate                    # regenerate Prisma client after schema changes
@@ -36,6 +37,13 @@ This is a Next.js 16 App Router app (TypeScript, Tailwind CSS) for building embe
 
 `useD3Zoom` (`src/hooks/useD3Zoom.ts`) attaches `d3-zoom` to the `<svg>` element and writes the pan/zoom transform directly to `<g id="zoom-group">` via a DOM mutation. **React never manages the `transform` attribute on `#zoom-group`** — doing so would fight D3 and break zoom state. All pins and the background image are children of `#zoom-group`, so they inherit the transform for free.
 
+### UI components
+
+- `src/components/ui/` is **shadcn/ui** (Radix base, `components.json`); add with `npx shadcn@latest add <name>`, don't hand-edit unless needed.
+- App-level shared components live in `src/components/common/`; feature components in `editor/`, `viewer/`, `auth/`.
+- Theme tokens are in `src/app/globals.css` (zinc + blue). Dark is the default via `next-themes` (`src/components/providers.tsx`); embeds are always dark.
+- Every new component gets a `*.stories.tsx` next to it; shared fixtures/decorators are in `src/stories/`.
+
 ### Server vs client rendering
 
 - `/embed/[id]/page.tsx` and `/maps/[id]/page.tsx` and `/maps/[id]/edit/page.tsx` are **Server Components** that query Prisma directly and pass serialized `MapData` as props to client components.
@@ -44,7 +52,7 @@ This is a Next.js 16 App Router app (TypeScript, Tailwind CSS) for building embe
 
 ### Pin icons
 
-A pin has at most one icon, either a custom upload or a gallery icon (the API rejects both at once; setting one clears the other). Both are drawn by `src/components/ui/PinGraphic.tsx` inside the SVG coordinate system, so they scale with zoom automatically.
+A pin has at most one icon, either a custom upload or a gallery icon (the API rejects both at once; setting one clears the other). Both are drawn by `src/components/common/PinGraphic.tsx` inside the SVG coordinate system, so they scale with zoom automatically.
 
 - **Custom upload** (`iconUrl`): SVG uploaded with kind `icon` (SVGs with scripts or event handlers are rejected), drawn as `<image href={iconUrl} x={-16} y={-32} width={32} height={32}>`. Keeps its own colours; the pin colour doesn't affect it.
 - **Gallery icon** (`iconName`, e.g. `"filled/park"`): from `@material-design-icons/svg`. `scripts/build-icon-index.mjs` (postinstall) generates `src/generated/icons/<style>.json` (gitignored). The server looks the name up (`src/lib/iconBodies.ts`) and passes the markup to the client as `pin.iconBody`; it's drawn inline with `fill="currentColor"` and `color: pin.color`, centred on the pin point, so changing the pin colour recolours it. Nothing is uploaded; names are validated against the bundled set, never user-supplied markup.

@@ -2,18 +2,51 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { LogOutIcon, PaletteIcon, Trash2Icon } from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ThemeRadioItems } from "@/components/common/ThemeToggle";
 
 interface UserMenuProps {
   name: string;
   email: string;
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("") || "?";
+
 export function UserMenu({ name, email }: UserMenuProps) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const signOut = async () => {
     setBusy(true);
@@ -23,53 +56,77 @@ export function UserMenu({ name, email }: UserMenuProps) {
   };
 
   const deleteAccount = async () => {
-    const ok = window.confirm(
-      "Delete your account? This permanently deletes all your maps, pins and uploaded images. It can't be undone.",
-    );
-    if (!ok) return;
     setBusy(true);
-    setError(null);
     const { error } = await authClient.deleteUser();
     if (error) {
-      setError(error.message ?? "Could not delete account. Sign in again and retry.");
+      toast.error(error.message ?? "Could not delete account. Sign in again and retry.");
       setBusy(false);
       return;
     }
+    setConfirmDelete(false);
     router.push("/");
     router.refresh();
   };
 
   return (
-    <div className="relative">
-      <button
-        onClick={() => setOpen(!open)}
-        className="border-2 border-zinc-700 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-300 hover:border-zinc-500 transition-colors max-w-48 truncate"
-        aria-expanded={open}
-      >
-        {name}
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-2 w-64 border-2 border-zinc-700 bg-zinc-900 p-3 z-20 flex flex-col gap-2">
-          <p className="text-xs text-zinc-400 truncate" title={email}>
-            {email}
-          </p>
-          <button
-            onClick={signOut}
-            disabled={busy}
-            className="text-left text-xs font-bold uppercase tracking-widest text-zinc-200 hover:text-white disabled:opacity-40"
-          >
-            Sign out
-          </button>
-          <button
-            onClick={deleteAccount}
-            disabled={busy}
-            className="text-left text-xs font-bold uppercase tracking-widest text-red-400 hover:text-red-300 disabled:opacity-40"
-          >
-            Delete account
-          </button>
-          {error && <p className="text-xs text-red-400">{error}</p>}
-        </div>
-      )}
-    </div>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="rounded-full" aria-label={`Account menu for ${name}`}>
+            <Avatar className="size-8">
+              <AvatarFallback className="bg-primary/15 text-xs font-medium text-primary">{initials(name)}</AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate text-sm font-medium text-foreground">{name}</span>
+            <span className="truncate text-xs font-normal text-muted-foreground" title={email}>
+              {email}
+            </span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <PaletteIcon /> Theme
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <ThemeRadioItems />
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuItem onSelect={signOut} disabled={busy}>
+            <LogOutIcon /> Sign out
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)} disabled={busy}>
+            <Trash2Icon /> Delete account
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes all your maps, pins and uploaded images. It can&apos;t be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={busy}
+              onClick={(e) => {
+                e.preventDefault();
+                deleteAccount();
+              }}
+            >
+              {busy ? "Deleting…" : "Delete account"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

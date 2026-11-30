@@ -42,6 +42,16 @@ Generate a local auth secret with `openssl rand -base64 32`. With `AUTH_EMAIL_PA
 | `npm run lint` | ESLint |
 | `npm run db:migrate` | Create and apply a migration after editing `schema.prisma` |
 | `npm run db:studio` | Browse the database in Prisma Studio |
+| `npm run storybook` | Storybook at http://localhost:6006 |
+| `npm run build-storybook` | Static Storybook build in `storybook-static/` |
+
+## UI components and Storybook
+
+- **shadcn/ui** components live in `src/components/ui/` (config in `components.json`). Add more with `npx shadcn@latest add <name>` rather than writing them by hand.
+- App components go in `common/` (shared), `editor/`, `viewer/` or `auth/`.
+- Colours are theme tokens in `src/app/globals.css`; use classes like `bg-background`, `text-muted-foreground` or `bg-canvas` instead of fixed colours, so both themes work.
+- Every new component gets a `*.stories.tsx` next to it. Use the fixtures and decorators in `src/stories/` (`sampleMap`, `samplePins`, `withMapCanvas`, `withWidth`) so stories don't need the database.
+- Some stories have play functions that click and type; they run in the Storybook UI's Interactions panel.
 
 ## Deploying
 
@@ -51,7 +61,7 @@ Service setup (Vercel, Neon, R2 buckets and CORS, auth secrets) is recorded step
 
 ## How it was tested
 
-There's no automated test suite in the repo yet. Each phase was verified with scripted end-to-end runs against a local **production build** (`next start`, not the dev server, which hides some production-only behavior), plus checks in a real browser:
+There's no automated test suite in the repo yet (Storybook play functions cover some component interactions). Each phase was verified with scripted end-to-end runs against a local **production build** (`next start`, not the dev server, which hides some production-only behavior), plus checks in a real browser:
 
 - **Uploads (23 checks):**
   - the full presign → upload → complete flow, and image dimensions read correctly
@@ -77,4 +87,4 @@ Turning those runs into a committed test suite (and a CI job) is the first item 
 - **Rate limiting** is per serverless instance.
 - **Large raster images load whole;** there's no deep-zoom tiling.
 - **The embed layout renders its own `<html>`** inside the root layout. Browsers merge the two and it works, but the markup is invalid; moving the embed route into its own route group with a separate root layout would fix it.
-- **Lint:** one existing `react-hooks/set-state-in-effect` error in `PinSidebar.tsx`.
+- **Lint:** one existing warning in `EditorCanvas.tsx`.

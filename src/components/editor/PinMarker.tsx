@@ -2,7 +2,7 @@
 
 import { usePinDrag } from "@/hooks/usePinDrag";
 import { PinData } from "@/types";
-import { PinGraphic, PIN_SCALE } from "@/components/ui/PinGraphic";
+import { PinGraphic, PIN_SCALE } from "@/components/common/PinGraphic";
 
 
 

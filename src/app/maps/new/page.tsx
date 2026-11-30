@@ -3,9 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeftIcon, ArrowRightIcon, CheckCircle2Icon } from "lucide-react";
 import { BackgroundUploader } from "@/components/editor/BackgroundUploader";
-import { Input } from "@/components/ui/Input";
-import { Button } from "@/components/ui/Button";
+import { AppHeader } from "@/components/common/AppHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import type { UploadedAsset as UploadResult } from "@/lib/uploadAsset";
 
 export default function NewMapPage() {
@@ -15,8 +20,9 @@ export default function NewMapPage() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleCreate = async () => {
-    if (!upload) return;
+  const handleCreate = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!upload || !title.trim()) return;
     setCreating(true);
     setError(null);
     try {
@@ -40,50 +46,63 @@ export default function NewMapPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <div className="max-w-2xl mx-auto px-4 py-12">
-        <div className="flex items-center gap-3 mb-8">
-          <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-xs uppercase tracking-widest transition-colors">
-            ← Back
+    <div className="min-h-screen bg-background">
+      <AppHeader title={<span className="text-sm font-medium">New map</span>}>
+        <Button variant="ghost" size="sm" asChild>
+          <Link href="/">
+            <ArrowLeftIcon /> Back to maps
           </Link>
-          <span className="text-zinc-700">/</span>
-          <h1 className="text-base font-black text-zinc-100 uppercase tracking-wide">New Map</h1>
-        </div>
+        </Button>
+      </AppHeader>
 
-        <div className="flex flex-col gap-6">
-          <Input
-            label="Map Title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="My Map"
-          />
-
-          {upload ? (
-            <div className="border-2 border-emerald-800/60 bg-emerald-950/30 p-4 flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={upload.url} alt="Preview" className="w-20 h-14 object-cover" />
-              <div className="flex-1 text-sm text-emerald-400">
-                Image uploaded — {upload.width} × {upload.height}px
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => setUpload(null)}>
-                Change
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        <form onSubmit={handleCreate}>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Create a map</CardTitle>
+              <CardDescription>Give it a name and upload the image your pins will sit on.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="map-title">Title</FieldLabel>
+                  <Input id="map-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="My Map" />
+                </Field>
+                <Field>
+                  <FieldLabel>Background image</FieldLabel>
+                  {upload ? (
+                    <div className="flex items-center gap-4 rounded-xl border bg-muted/40 p-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={upload.url} alt="Preview" className="h-16 w-24 rounded-md object-cover" />
+                      <div className="flex-1 text-sm">
+                        <p className="flex items-center gap-1.5 font-medium text-success">
+                          <CheckCircle2Icon className="size-4" /> Image uploaded
+                        </p>
+                        <p className="text-muted-foreground">
+                          {upload.width} × {upload.height}px
+                        </p>
+                      </div>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => setUpload(null)}>
+                        Change
+                      </Button>
+                    </div>
+                  ) : (
+                    <BackgroundUploader onUpload={setUpload} />
+                  )}
+                </Field>
+                {error && <FieldError>{error}</FieldError>}
+              </FieldGroup>
+            </CardContent>
+            <CardFooter className="justify-end">
+              <Button type="submit" disabled={!upload || !title.trim() || creating}>
+                {creating ? <Spinner /> : null}
+                {creating ? "Creating…" : "Create & edit"}
+                {!creating && <ArrowRightIcon />}
               </Button>
-            </div>
-          ) : (
-            <BackgroundUploader onUpload={setUpload} />
-          )}
-
-          {error && <p className="text-sm text-red-400">{error}</p>}
-
-          <Button
-            onClick={handleCreate}
-            disabled={!upload || !title.trim() || creating}
-            className="self-end"
-          >
-            {creating ? "Creating..." : "Create Map & Edit"}
-          </Button>
-        </div>
-      </div>
+            </CardFooter>
+          </Card>
+        </form>
+      </main>
     </div>
   );
 }

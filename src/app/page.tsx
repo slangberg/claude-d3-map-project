@@ -1,53 +1,65 @@
 import Link from "next/link";
+import { MapIcon, PlusIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/authz";
-import { MapCard } from "@/components/ui/MapCard";
+import { MapCard } from "@/components/common/MapCard";
+import { AppHeader } from "@/components/common/AppHeader";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 
 // Per-user content from the database: render on every request.
 export const dynamic = "force-dynamic";
-
-const primaryLink =
-  "border-2 border-blue-600 bg-blue-600 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-white hover:bg-blue-500 hover:border-blue-500 transition-colors";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
 
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <header className="bg-zinc-900 border-b-2 border-zinc-800 px-6 py-4 flex items-center justify-between gap-3">
-        <h1 className="text-base font-black text-zinc-100 uppercase tracking-widest">Pinscape</h1>
+    <div className="min-h-screen bg-background">
+      <AppHeader>
         {user ? (
-          <div className="flex items-center gap-3">
-            <Link href="/maps/new" className={primaryLink}>
-              + New Map
-            </Link>
+          <>
+            <Button asChild>
+              <Link href="/maps/new">
+                <PlusIcon /> New map
+              </Link>
+            </Button>
             <UserMenu name={user.name} email={user.email} />
-          </div>
+          </>
         ) : (
-          <Link href="/sign-in" className={primaryLink}>
-            Sign in
-          </Link>
+          <>
+            <ThemeToggle />
+            <Button asChild>
+              <Link href="/sign-in">Sign in</Link>
+            </Button>
+          </>
         )}
-      </header>
+      </AppHeader>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">{user ? <MapList userId={user.id} /> : <Landing />}</main>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{user ? <MapList userId={user.id} /> : <Landing />}</main>
     </div>
   );
 }
 
 function Landing() {
   return (
-    <div className="flex flex-col items-center justify-center py-32 text-center">
-      <div className="w-16 h-16 border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center text-3xl mb-5">🗺️</div>
-      <h2 className="text-xl font-black text-zinc-200 uppercase tracking-wide mb-2">Interactive maps, embedded anywhere</h2>
-      <p className="text-zinc-500 mb-8 max-w-md text-sm leading-relaxed">
-        Upload an image, place annotated pins, and drop the result into any website with one line of embed code.
-      </p>
-      <Link href="/sign-in" className={primaryLink}>
-        Get started
-      </Link>
-    </div>
+    <Empty className="py-24">
+      <EmptyHeader>
+        <EmptyMedia variant="icon" className="size-12 rounded-xl bg-primary/15 text-primary [&_svg:not([class*='size-'])]:size-6">
+          <MapIcon />
+        </EmptyMedia>
+        <EmptyTitle className="text-2xl font-semibold">Interactive maps, embedded anywhere</EmptyTitle>
+        <EmptyDescription>
+          Upload an image, place annotated pins, and drop the result into any website with one line of embed code.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button size="lg" asChild>
+          <Link href="/sign-in">Get started</Link>
+        </Button>
+      </EmptyContent>
+    </Empty>
   );
 }
 
@@ -60,27 +72,36 @@ async function MapList({ userId }: { userId: string }) {
 
   if (maps.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-32 text-center">
-        <div className="w-16 h-16 border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center text-3xl mb-5">🗺️</div>
-        <h2 className="text-xl font-black text-zinc-200 uppercase tracking-wide mb-2">No maps yet</h2>
-        <p className="text-zinc-500 mb-8 max-w-sm text-sm leading-relaxed">
-          Create your first interactive infographic map. Upload an image, place pins, and embed it anywhere.
-        </p>
-        <Link href="/maps/new" className={primaryLink}>
-          Create your first map
-        </Link>
-      </div>
+      <Empty className="border py-24">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <MapIcon />
+          </EmptyMedia>
+          <EmptyTitle>No maps yet</EmptyTitle>
+          <EmptyDescription>
+            Create your first interactive map. Upload an image, place pins, and embed it anywhere.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button asChild>
+            <Link href="/maps/new">
+              <PlusIcon /> Create your first map
+            </Link>
+          </Button>
+        </EmptyContent>
+      </Empty>
     );
   }
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-[10px] font-bold uppercase tracking-widest text-zinc-600">
+      <div className="mb-6 flex items-baseline justify-between">
+        <h1 className="text-xl font-semibold tracking-tight">Your maps</h1>
+        <p className="text-sm text-muted-foreground">
           {maps.length} {maps.length === 1 ? "map" : "maps"}
-        </h2>
+        </p>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {maps.map((m) => (
           <MapCard key={m.id} map={{ ...m, updatedAt: m.updatedAt.toISOString() }} />
         ))}

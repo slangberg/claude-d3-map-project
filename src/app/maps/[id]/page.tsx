@@ -1,9 +1,15 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { PencilIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/authz";
 import { MapViewer } from "@/components/viewer/MapViewer";
-import { EmbedCodeBox } from "@/components/ui/EmbedCodeBox";
+import { EmbedCodeBox } from "@/components/common/EmbedCodeBox";
+import { AppHeader } from "@/components/common/AppHeader";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { MapData } from "@/types";
 import { withIconBodies } from "@/lib/iconBodies";
 
@@ -37,41 +43,51 @@ export default async function MapPreviewPage({
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-zinc-950">
-      <header className="flex items-center gap-3 px-4 py-2.5 border-b border-zinc-800 bg-zinc-900 shrink-0">
-        <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-sm transition-colors">
-          ← Maps
-        </Link>
-        <span className="text-zinc-700 text-sm">/</span>
-        <h1 className="flex-1 text-sm font-medium text-zinc-200 truncate">{map.title}</h1>
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      <AppHeader title={<h1 className="truncate text-sm font-medium">{map.title}</h1>}>
+        <ThemeToggle />
         {isOwner && (
-          <Link
-            href={`/maps/${id}/edit`}
-            className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500 transition-colors"
-          >
-            Edit
-          </Link>
+          <Button asChild>
+            <Link href={`/maps/${id}/edit`}>
+              <PencilIcon /> Edit
+            </Link>
+          </Button>
         )}
-      </header>
+      </AppHeader>
 
-      <div className="flex flex-1 overflow-hidden">
-        <div className="flex-1 min-h-0">
+      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
+        <div className="min-h-0 flex-1">
           <MapViewer map={mapData} />
         </div>
-        <aside className="w-72 border-l border-zinc-800 bg-zinc-900 p-4 overflow-y-auto shrink-0">
-          <h2 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">Share & Embed</h2>
-          <EmbedCodeBox mapId={id} />
-          <div className="mt-5 pt-4 border-t border-zinc-800 text-xs text-zinc-500">
-            <p className="font-medium text-zinc-400 mb-2">Pins ({mapData.pins.length})</p>
-            <ul className="space-y-1.5">
-              {mapData.pins.map((pin) => (
-                <li key={pin.id} className="flex items-center gap-2 truncate">
-                  <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: pin.color }} />
-                  <span className="truncate">{pin.title}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <aside className="flex max-h-[45vh] shrink-0 flex-col gap-5 overflow-y-auto border-t bg-card p-4 md:max-h-none md:w-80 md:border-t-0 md:border-l">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-sm font-semibold">Share &amp; embed</h2>
+            <EmbedCodeBox mapId={id} />
+          </section>
+          <Separator />
+          <section className="flex flex-col gap-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold">
+              Pins <Badge variant="secondary">{mapData.pins.length}</Badge>
+            </h2>
+            {mapData.pins.length === 0 ? (
+              <p className="text-sm text-muted-foreground">This map has no pins yet.</p>
+            ) : (
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {mapData.pins.map((pin) => (
+                  <li key={pin.id} className="flex items-center gap-2">
+                    <span
+                      className="size-2.5 shrink-0 rounded-full ring-1 ring-foreground/20"
+                      style={{ backgroundColor: pin.color }}
+                    />
+                    <span className="truncate">{pin.title}</span>
+                    {pin.category && (
+                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">{pin.category}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </aside>
       </div>
     </div>

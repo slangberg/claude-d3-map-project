@@ -65,6 +65,12 @@ Highlights of that design:
 
 It was set aside for two reasons. The AWS account available had organization policies that blocked Lambda. And the goal shifted from showcasing infrastructure to **shipping the product**, where Vercel, Neon and R2 remove almost all operational work. The app-level design (presigned uploads, the `Asset` table, ownership checks, the separate upload origin) carried over unchanged.
 
+## shadcn/ui for the interface
+
+The first UI used a few hand-written Tailwind components. As the editor grew (menus, dialogs, popovers, sliders, toasts) they were replaced with **shadcn/ui**, which copies Radix-based components into the repo (`src/components/ui/`) instead of adding a component library dependency. That gives accessible keyboard and focus behaviour for free while keeping full control of the markup and styles. Colours are CSS variables, so the app defaults to dark and can switch to light without touching components. **Storybook** documents each app component with sample data, so UI work doesn't need a database or uploads.
+
+**Trade-off:** generated components are owned code, so upgrades are manual (re-run `shadcn add`), and the app now ships Radix's runtime.
+
 ## Phased launch plan
 
 The move from prototype to production followed a written plan ([launch-plan/](../launch-plan/README.md)):

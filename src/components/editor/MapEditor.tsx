@@ -1,13 +1,34 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import { MapData, PinData } from "@/types";
 import { EditorCanvas } from "./EditorCanvas";
 import { PinSidebar } from "./PinSidebar";
-import { Button } from "@/components/ui/Button";
-import { EmbedCodeBox } from "@/components/ui/EmbedCodeBox";
-import { DeleteMapButton } from "@/components/ui/DeleteMapButton";
+import { PinSizePopover } from "./PinSizePopover";
+import { EllipsisVerticalIcon, EyeIcon, LayoutGridIcon, Share2Icon, Trash2Icon } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AppHeader } from "@/components/common/AppHeader";
+import { EmbedCodeBox } from "@/components/common/EmbedCodeBox";
+import { DeleteMapDialog } from "@/components/common/DeleteMapDialog";
 
 interface MapEditorProps {
   initialMap: MapData;
@@ -16,10 +37,10 @@ interface MapEditorProps {
 export function MapEditor({ initialMap }: MapEditorProps) {
   const [map, setMap] = useState<MapData>(initialMap);
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
-  const [showEmbed, setShowEmbed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [showPinSize, setShowPinSize] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [movingPinId, setMovingPinId] = useState<string | null>(null);
+  const savedTitle = useRef(initialMap.title);
 
   // Any selection change ends position editing
   const selectPin = useCallback((id: string | null) => {
@@ -52,7 +73,10 @@ export function MapEditor({ initialMap }: MapEditorProps) {
         content: "",
       }),
     });
-    if (!res.ok) return;
+    if (!res.ok) {
+      toast.error("Couldn't add the pin");
+      return;
+    }
     const pin: PinData = await res.json();
     setMap((prev) => ({ ...prev, pins: [...prev.pins, pin] }));
     setSelectedPinId(pin.id);
@@ -83,104 +107,124 @@ export function MapEditor({ initialMap }: MapEditorProps) {
           p.id === id ? { ...p, xPercent, yPercent } : p
         ),
       }));
-      await fetch("/api/pins", {
+      const res = await fetch("/api/pins", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, xPercent, yPercent }),
       });
+      if (!res.ok) toast.error("Couldn't save the new position");
     },
     []
   );
 
   const handlePinDelete = async (id: string) => {
     const res = await fetch(`/api/pins?id=${id}`, { method: "DELETE" });
-    if (!res.ok) return; // keep the pin on screen if the server didn't delete it
+    if (!res.ok) {
+      // keep the pin on screen if the server didn't delete it
+      toast.error("Couldn't delete the pin");
+      return;
+    }
+    toast.success("Pin deleted");
     setMap((prev) => ({ ...prev, pins: prev.pins.filter((p) => p.id !== id) }));
     selectPin(null);
   };
 
-  const savePinSize = (patch: { pinSize?: number; pinMaxSize?: number }) => {
+  const savePinSize = async (patch: { pinSize?: number; pinMaxSize?: number }) => {
     setMap((prev) => ({ ...prev, ...patch }));
-    return fetch(`/api/maps/${map.id}`, {
+    const res = await fetch(`/api/maps/${map.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
     });
+    if (!res.ok) toast.error("Couldn't save the pin size");
   };
 
   const handleTitleSave = async () => {
+    if (map.title === savedTitle.current) return;
     setSaving(true);
-    await fetch(`/api/maps/${map.id}`, {
+    const res = await fetch(`/api/maps/${map.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title: map.title }),
     });
     setSaving(false);
+    if (res.ok) {
+      savedTitle.current = map.title;
+      toast.success("Title saved");
+    } else toast.error("Couldn't save the title");
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-zinc-950">
-      {/* Toolbar */}
-      <header className="flex items-center gap-3 px-4 py-3 border-b-2 border-zinc-800 bg-zinc-900 shrink-0">
-        <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-[10px] uppercase tracking-widest transition-colors">
-          ← Maps
-        </Link>
-        <span className="text-zinc-700">·</span>
-        <input
-          value={map.title}
-          onChange={(e) => setMap((prev) => ({ ...prev, title: e.target.value }))}
-          onBlur={handleTitleSave}
-          className="flex-1 min-w-0 font-bold text-zinc-100 bg-transparent border-b-2 border-transparent hover:border-zinc-700 focus:border-blue-500 focus:outline-none px-1 py-0.5 text-sm transition-colors"
-          placeholder="Map title"
-        />
-        {saving && <span className="text-[10px] uppercase tracking-widest text-zinc-600">Saving…</span>}
-        <Link href={`/maps/${map.id}`} target="_blank">
-          <Button variant="secondary" size="sm">Preview</Button>
-        </Link>
-        <div className="relative">
-          <Button variant="secondary" size="sm" onClick={() => setShowPinSize((v) => !v)} aria-expanded={showPinSize}>
-            Pin size
-          </Button>
-          {showPinSize && (
-            <div className="absolute right-0 top-full mt-2 z-20 w-60 p-3 flex flex-col gap-3 border-2 border-zinc-700 bg-zinc-900 shadow-xl">
-              {([
-                ["pinSize", "Size", map.pinSize, 0.5],
-                ["pinMaxSize", "Max when zoomed out", map.pinMaxSize, 1],
-              ] as const).map(([key, label, value, min]) => (
-                <label key={key} className="flex flex-col gap-1">
-                  <span className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
-                    {label}
-                    <span className="text-zinc-300">{value.toFixed(1)}×</span>
-                  </span>
-                  <input
-                    type="range"
-                    min={min}
-                    max={6}
-                    step={0.1}
-                    value={value}
-                    onChange={(e) => setMap((prev) => ({ ...prev, [key]: Number(e.target.value) }))}
-                    onPointerUp={() => savePinSize({ [key]: map[key] })}
-                    onKeyUp={() => savePinSize({ [key]: map[key] })}
-                  />
-                </label>
-              ))}
-            </div>
-          )}
-        </div>
-        <Button variant="secondary" size="sm" onClick={() => setShowEmbed((v) => !v)}>
-          {showEmbed ? "Hide Embed" : "Embed"}
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      <AppHeader
+        title={
+          <>
+            <Input
+              value={map.title}
+              onChange={(e) => setMap((prev) => ({ ...prev, title: e.target.value }))}
+              onBlur={handleTitleSave}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+              aria-label="Map title"
+              placeholder="Map title"
+              className="h-8 max-w-xs min-w-0 border-transparent bg-transparent font-medium shadow-none hover:border-input focus-visible:border-ring dark:bg-transparent"
+            />
+            {saving && <Spinner className="text-muted-foreground" />}
+          </>
+        }
+      >
+        <Button variant="outline" size="sm" asChild>
+          <Link href={`/maps/${map.id}`} target="_blank">
+            <EyeIcon /> <span className="hidden lg:inline">Preview</span>
+          </Link>
         </Button>
-        <span className="text-zinc-700">·</span>
-        <DeleteMapButton mapId={map.id} mapTitle={map.title} redirectTo="/" compact />
-      </header>
+        <PinSizePopover
+          pinSize={map.pinSize}
+          pinMaxSize={map.pinMaxSize}
+          onChange={(patch) => setMap((prev) => ({ ...prev, ...patch }))}
+          onCommit={savePinSize}
+        />
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button size="sm">
+              <Share2Icon /> <span className="hidden sm:inline">Share</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Share “{map.title}”</DialogTitle>
+              <DialogDescription>Embed the interactive map on any website, or share a direct link.</DialogDescription>
+            </DialogHeader>
+            <EmbedCodeBox mapId={map.id} />
+          </DialogContent>
+        </Dialog>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label="More map actions">
+              <EllipsisVerticalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem asChild>
+              <Link href="/">
+                <LayoutGridIcon /> All maps
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmDelete(true)}>
+              <Trash2Icon /> Delete map
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DeleteMapDialog
+          mapId={map.id}
+          mapTitle={map.title}
+          redirectTo="/"
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+        />
+      </AppHeader>
 
-      {showEmbed && (
-        <div className="px-4 py-3 border-b-2 border-zinc-800 bg-zinc-900/50">
-          <EmbedCodeBox mapId={map.id} />
-        </div>
-      )}
-
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden md:flex-row">
         <EditorCanvas
           backgroundUrl={map.backgroundUrl}
           backgroundWidth={map.backgroundWidth}

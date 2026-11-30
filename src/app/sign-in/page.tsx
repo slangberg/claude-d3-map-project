@@ -1,8 +1,10 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signInMethods } from "@/lib/auth";
 import { getCurrentUser } from "@/lib/authz";
 import { SignInForm } from "@/components/auth/SignInForm";
+import { AppHeader } from "@/components/common/AppHeader";
+import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -24,24 +26,28 @@ export default async function SignInPage({
   const anyMethod = signInMethods.google || signInMethods.apple || signInMethods.emailPassword;
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4">
-      <div className="w-full max-w-sm">
-        <Link href="/" className="text-zinc-500 hover:text-zinc-300 text-xs uppercase tracking-widest transition-colors">
-          ← Pinscape
-        </Link>
-        <div className="mt-4 border-2 border-zinc-800 bg-zinc-900 p-6">
-          <h1 className="text-base font-black text-zinc-100 uppercase tracking-widest mb-1">Sign in</h1>
-          <p className="text-xs text-zinc-500 mb-6">to create and edit your maps.</p>
-          {anyMethod ? (
-            <SignInForm methods={signInMethods} next={next} />
-          ) : (
-            <p className="text-xs text-amber-400">
-              No sign-in methods are configured. Set GOOGLE_CLIENT_ID/SECRET, the APPLE_* variables, or
-              AUTH_EMAIL_PASSWORD=true.
-            </p>
-          )}
-        </div>
-      </div>
+    <div className="flex min-h-screen flex-col bg-background">
+      <AppHeader>
+        <ThemeToggle />
+      </AppHeader>
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="text-lg">Welcome to Pinscape</CardTitle>
+            <CardDescription>Sign in to create and edit your maps.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {anyMethod ? (
+              <SignInForm methods={signInMethods} next={next} />
+            ) : (
+              <p className="text-sm text-warning">
+                No sign-in methods are configured. Set GOOGLE_CLIENT_ID/SECRET, the APPLE_* variables, or
+                AUTH_EMAIL_PASSWORD=true.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </main>
     </div>
   );
 }

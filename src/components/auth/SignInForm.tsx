@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { PasswordInput } from "@/components/ui/PasswordInput";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@/components/ui/field";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PasswordInput } from "@/components/common/PasswordInput";
 
 interface SignInFormProps {
   methods: { google: boolean; apple: boolean; emailPassword: boolean };
@@ -21,6 +24,8 @@ export function SignInForm({ methods, next }: SignInFormProps) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const mismatch = mode === "sign-up" && confirmPassword.length > 0 && confirmPassword !== password;
 
   const social = async (provider: "google" | "apple") => {
     setError(null);
@@ -55,82 +60,98 @@ export function SignInForm({ methods, next }: SignInFormProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {methods.google && (
-        <Button variant="secondary" disabled={pending} onClick={() => social("google")}>
-          Continue with Google
-        </Button>
-      )}
-      {methods.apple && (
-        <Button variant="secondary" disabled={pending} onClick={() => social("apple")}>
-          Continue with Apple
-        </Button>
+    <FieldGroup className="gap-4">
+      {(methods.google || methods.apple) && (
+        <div className="flex flex-col gap-2">
+          {methods.google && (
+            <Button variant="outline" size="lg" disabled={pending} onClick={() => social("google")}>
+              Continue with Google
+            </Button>
+          )}
+          {methods.apple && (
+            <Button variant="outline" size="lg" disabled={pending} onClick={() => social("apple")}>
+              Continue with Apple
+            </Button>
+          )}
+        </div>
       )}
 
       {methods.emailPassword && (
         <>
-          {(methods.google || methods.apple) && (
-            <p className="text-center text-[10px] uppercase tracking-widest text-zinc-600 my-1">or</p>
-          )}
-          <form onSubmit={submitEmail} className="flex flex-col gap-3">
-            {mode === "sign-up" && (
-              <Input id="name" label="Name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            )}
-            <Input
-              id="email"
-              label="Email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-            <PasswordInput
-              id="password"
-              label="Password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
-            />
-            {mode === "sign-up" && (
-              <PasswordInput
-                id="confirm-password"
-                label="Confirm password"
-                required
-                minLength={8}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
-                aria-describedby={confirmPassword && confirmPassword !== password ? "confirm-password-hint" : undefined}
-              />
-            )}
-            {mode === "sign-up" && confirmPassword && confirmPassword !== password && (
-              <p id="confirm-password-hint" className="-mt-1 text-xs text-red-400">
-                Passwords don&rsquo;t match.
-              </p>
-            )}
-            <Button type="submit" disabled={pending}>
-              {mode === "sign-up" ? "Create account" : "Sign in"}
-            </Button>
-          </form>
-          <button
-            type="button"
-            className="text-xs text-zinc-500 hover:text-zinc-300"
-            onClick={() => {
-              setMode(mode === "sign-in" ? "sign-up" : "sign-in");
+          {(methods.google || methods.apple) && <FieldSeparator>or</FieldSeparator>}
+          <Tabs
+            value={mode}
+            onValueChange={(v) => {
+              setMode(v as typeof mode);
               setConfirmPassword("");
               setError(null);
             }}
           >
-            {mode === "sign-in" ? "No account? Create one" : "Have an account? Sign in"}
-          </button>
+            <TabsList className="w-full">
+              <TabsTrigger value="sign-in">Sign in</TabsTrigger>
+              <TabsTrigger value="sign-up">Create account</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <form onSubmit={submitEmail}>
+            <FieldGroup className="gap-4">
+              {mode === "sign-up" && (
+                <Field>
+                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+                </Field>
+              )}
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <PasswordInput
+                  id="password"
+                  label="Password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === "sign-up" ? "new-password" : "current-password"}
+                />
+              </Field>
+              {mode === "sign-up" && (
+                <Field data-invalid={mismatch || undefined}>
+                  <FieldLabel htmlFor="confirm-password">Confirm password</FieldLabel>
+                  <PasswordInput
+                    id="confirm-password"
+                    label="Confirm password"
+                    required
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                    aria-invalid={mismatch}
+                    aria-describedby={mismatch ? "confirm-password-hint" : undefined}
+                  />
+                  {mismatch && <FieldError id="confirm-password-hint">Passwords don&rsquo;t match.</FieldError>}
+                </Field>
+              )}
+              {error && <FieldError>{error}</FieldError>}
+              <Button type="submit" size="lg" disabled={pending}>
+                {pending && <Spinner />}
+                {mode === "sign-up" ? "Create account" : "Sign in"}
+              </Button>
+            </FieldGroup>
+          </form>
         </>
       )}
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
-    </div>
+      {!methods.emailPassword && error && <FieldError>{error}</FieldError>}
+    </FieldGroup>
   );
 }

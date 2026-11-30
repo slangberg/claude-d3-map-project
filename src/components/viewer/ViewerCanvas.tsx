@@ -3,9 +3,10 @@
 import { useRef, useState, useCallback } from "react";
 import { MapData, PinData } from "@/types";
 import { useD3Zoom } from "@/hooks/useD3Zoom";
-import { pinSizeVars } from "@/components/ui/PinGraphic";
+import { pinSizeVars } from "@/components/common/PinGraphic";
 import { PinOverlay } from "./PinOverlay";
 import { Tooltip } from "./Tooltip";
+import { ZoomControls } from "@/components/common/ZoomControls";
 import { PinListPanel } from "../editor/PinListPanel";
 
 interface ActiveTooltip {
@@ -104,7 +105,7 @@ export function ViewerCanvas({ map, showBrand = false }: ViewerCanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full overflow-hidden bg-zinc-950 outline-none"
+      className="relative w-full h-full overflow-hidden bg-canvas outline-none"
       style={{ cursor: grabbing ? "grabbing" : "grab", ...pinSizeVars(map) }}
       onPointerDown={() => setGrabbing(true)}
       onPointerUp={() => setGrabbing(false)}
@@ -175,30 +176,7 @@ export function ViewerCanvas({ map, showBrand = false }: ViewerCanvasProps) {
         </a>
       )}
 
-      {/* Zoom controls */}
-      <div className="absolute bottom-4 right-4 flex flex-col gap-1">
-        <button
-          onClick={zoomIn}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 font-bold hover:bg-zinc-700 hover:border-zinc-500 text-sm leading-none flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Zoom in"
-        >
-          +
-        </button>
-        <button
-          onClick={resetZoom}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 text-xs hover:bg-zinc-700 hover:border-zinc-500 flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Reset zoom"
-        >
-          ⊙
-        </button>
-        <button
-          onClick={zoomOut}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 font-bold hover:bg-zinc-700 hover:border-zinc-500 text-sm leading-none flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Zoom out"
-        >
-          −
-        </button>
-      </div>
+      <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={resetZoom} />
     </div>
   );
 }

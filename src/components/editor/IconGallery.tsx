@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { SearchIcon } from "lucide-react";
 import {
   GalleryIcon,
   ICON_STYLES,
@@ -9,6 +10,12 @@ import {
   iconLabel,
   loadIconStyle,
 } from "@/lib/materialIcons";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { cn } from "@/lib/utils";
 
 const PAGE = 120;
 
@@ -16,9 +23,11 @@ interface IconGalleryProps {
   color: string;
   selected: { style: IconStyle; name: string } | null;
   onPick: (icon: GalleryIcon) => void;
+  /** Override the icon loader (Storybook) */
+  load?: (style: IconStyle) => Promise<IconIndex>;
 }
 
-export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
+export function IconGallery({ color, selected, onPick, load = loadIconStyle }: IconGalleryProps) {
   const [style, setStyle] = useState<IconStyle>(selected?.style ?? "filled");
   const [index, setIndex] = useState<IconIndex | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,13 +36,13 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
 
   useEffect(() => {
     let cancelled = false;
-    loadIconStyle(style)
+    load(style)
       .then((idx) => !cancelled && (setIndex(idx), setError(null)))
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [style]);
+  }, [style, load]);
 
   const matches = useMemo(() => {
     if (!index) return [];
@@ -45,86 +54,97 @@ export function IconGallery({ color, selected, onPick }: IconGalleryProps) {
   const shown = matches.slice(0, limit);
 
   return (
-    <div className="flex flex-col gap-2 border-2 border-zinc-700 bg-zinc-950/60 p-2">
-      <input
-        autoFocus
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
+    <div className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-2">
+      <InputGroup>
+        <InputGroupAddon>
+          <SearchIcon />
+        </InputGroupAddon>
+        <InputGroupInput
+          autoFocus
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setLimit(PAGE);
+          }}
+          placeholder="Search icons… e.g. food, park"
+          aria-label="Search icons"
+        />
+        {index && (
+          <InputGroupAddon align="inline-end" className="text-xs tabular-nums">
+            {matches.length}
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+
+      <Tabs
+        value={style}
+        onValueChange={(s) => {
+          setStyle(s as IconStyle);
           setLimit(PAGE);
         }}
-        placeholder="Search icons… e.g. food, park"
-        className="w-full border-2 border-zinc-700 bg-zinc-800 px-2.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none transition-colors"
-      />
+      >
+        <TabsList className="w-full">
+          {ICON_STYLES.map((s) => (
+            <TabsTrigger key={s} value={s} className="text-xs capitalize">
+              {s}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
-      <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Icon style">
-        {ICON_STYLES.map((s) => (
-          <button
-            key={s}
-            type="button"
-            role="tab"
-            aria-selected={style === s}
-            onClick={() => {
-              setStyle(s);
-              setLimit(PAGE);
-            }}
-            className={`py-1 text-[9px] font-bold uppercase tracking-widest border-2 transition-colors ${
-              style === s
-                ? "bg-zinc-700 border-zinc-500 text-zinc-100"
-                : "border-transparent text-zinc-300 hover:text-zinc-300"
-            }`}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
-
-      <div className="h-56 overflow-y-auto -mr-1 pr-1">
+      <div className="-mr-1 h-56 overflow-y-auto pr-1">
         {error ? (
-          <p className="text-xs text-red-400 p-2">{error}</p>
+          <p className="p-2 text-sm text-destructive">{error}</p>
         ) : !index ? (
-          <p className="text-[10px] uppercase tracking-widest text-zinc-400 p-2">Loading…</p>
+          <div className="grid grid-cols-6 gap-1" aria-label="Loading icons">
+            {Array.from({ length: 24 }, (_, i) => (
+              <Skeleton key={i} className="aspect-square" />
+            ))}
+          </div>
         ) : shown.length === 0 ? (
-          <p className="text-[10px] uppercase tracking-widest text-zinc-400 p-2">No icons match</p>
+          <p className="p-2 text-center text-sm text-muted-foreground">No icons match “{query}”</p>
         ) : (
           <div className="grid grid-cols-6 gap-1">
             {shown.map((name) => {
               const isSel = selected?.style === style && selected.name === name;
               return (
-                <button
-                  key={name}
-                  type="button"
-                  title={iconLabel(name)}
-                  aria-label={iconLabel(name)}
-                  aria-pressed={isSel}
-                  onClick={() => onPick({ style, name, body: index[name] })}
-                  className={`aspect-square flex items-center justify-center border-2 transition-colors ${
-                    isSel
-                      ? "border-blue-500 bg-blue-500/15"
-                      : "border-transparent hover:border-zinc-600 hover:bg-zinc-800"
-                  }`}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-6 h-6"
-                    fill="currentColor"
-                    style={{ color }}
-                    aria-hidden
-                    dangerouslySetInnerHTML={{ __html: index[name] }}
-                  />
-                </button>
+                <Tooltip key={name}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={iconLabel(name)}
+                      aria-pressed={isSel}
+                      onClick={() => onPick({ style, name, body: index[name] })}
+                      className={cn(
+                        "flex aspect-square items-center justify-center rounded-md outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50",
+                        isSel && "bg-primary/15 ring-2 ring-primary",
+                      )}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="size-6"
+                        fill="currentColor"
+                        style={{ color }}
+                        aria-hidden
+                        dangerouslySetInnerHTML={{ __html: index[name] }}
+                      />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{iconLabel(name)}</TooltipContent>
+                </Tooltip>
               );
             })}
           </div>
         )}
         {matches.length > shown.length && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
+            className="mt-2 w-full"
             onClick={() => setLimit((l) => l + PAGE * 2)}
-            className="w-full mt-2 py-1.5 text-[10px] font-bold uppercase tracking-widest text-zinc-200 hover:text-zinc-100 border-2 border-zinc-800 hover:border-zinc-600 transition-colors"
           >
             Show more ({matches.length - shown.length})
-          </button>
+          </Button>
         )}
       </div>
     </div>
