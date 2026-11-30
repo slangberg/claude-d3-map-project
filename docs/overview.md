@@ -40,10 +40,10 @@ On **New map**, the author names the map and drops in an image. The upload goes 
 The editor shows the image with a crosshair cursor. Clicking anywhere adds a pin at that spot, even when zoomed in. The sidebar edits the selected pin: title, description, category, color, and a custom icon. Pins can be dragged to new positions, `⌘S` / `Ctrl+S` saves, and a toast confirms each save. The toolbar holds the map title (click to rename), a preview link, pin size controls, a **Share** dialog and a menu with delete.
 
 ### 3. Share
-Each map has a public preview page, and the editor has a **Share** dialog, both with the embed code (width and height adjustable) and a direct link ready to copy:
+Each map has a public preview page, and the editor has a **Share** dialog, both with a responsive embed code (full width, keeping the map's proportions) and a direct link ready to copy:
 
 ```html
-<iframe src="https://www.pinscape.io/embed/<map-id>" width="800" height="600" frameborder="0" allowfullscreen style="border:none; max-width:100%;"></iframe>
+<iframe src="https://www.pinscape.io/embed/<map-id>" style="width:100%; aspect-ratio:4/3; border:0;" allowfullscreen></iframe>
 ```
 
 Only the owner sees the **Edit** button; everyone else gets a read-only view.

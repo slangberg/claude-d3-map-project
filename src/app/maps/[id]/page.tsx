@@ -62,7 +62,7 @@ export default async function MapPreviewPage({
         <aside className="flex max-h-[45vh] shrink-0 flex-col gap-5 overflow-y-auto border-t bg-card p-4 md:max-h-none md:w-80 md:border-t-0 md:border-l">
           <section className="flex flex-col gap-3">
             <h2 className="text-sm font-semibold">Share &amp; embed</h2>
-            <EmbedCodeBox mapId={id} />
+            <EmbedCodeBox mapId={id} width={mapData.backgroundWidth} height={mapData.backgroundHeight} />
           </section>
           <Separator />
           <section className="flex flex-col gap-2">
