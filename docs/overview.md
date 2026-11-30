@@ -12,6 +12,8 @@ Pinscape works with **any image as the map** and produces something you can drop
 - **Click to place pins.** Each pin has a title, description, category, color, and optionally a custom SVG icon.
 - **Drag pins** to reposition them; the editor saves as you go.
 - **Zoom and pan** with scroll, pinch, drag, on-screen buttons, or the keyboard (`+` `-` `0` and arrow keys).
+- **Find pins fast:** the pin list groups pins by category and adds a search box once a map has more than five.
+- **Light or dark:** dark by default, with a light / system switch in the account menu.
 - **Click a pin** to open a tooltip with its details; a pin list lets visitors jump to any pin.
 - **Embed anywhere** with a generated `<iframe>` snippet. The embed is a bare, full-bleed version of the map.
 - **Accounts:** each user sees and edits only their own maps. Map pages and embeds are public to anyone with the link.
@@ -35,10 +37,10 @@ flowchart TD
 On **New map**, the author names the map and drops in an image. The upload goes straight from the browser to cloud storage with a progress bar; the server then checks the file and measures its size. Large images never pass through the app server.
 
 ### 2. Edit
-The editor shows the image with a crosshair cursor. Clicking anywhere adds a pin at that spot, even when zoomed in. The sidebar edits the selected pin: title, description, category, color, and a custom icon. Pins can be dragged to new positions.
+The editor shows the image with a crosshair cursor. Clicking anywhere adds a pin at that spot, even when zoomed in. The sidebar edits the selected pin: title, description, category, color, and a custom icon. Pins can be dragged to new positions, `⌘S` / `Ctrl+S` saves, and a toast confirms each save. The toolbar holds the map title (click to rename), a preview link, pin size controls, a **Share** dialog and a menu with delete.
 
 ### 3. Share
-Each map has a public preview page with the embed code ready to copy:
+Each map has a public preview page, and the editor has a **Share** dialog, both with the embed code (width and height adjustable) and a direct link ready to copy:
 
 ```html
 <iframe src="https://www.pinscape.io/embed/<map-id>" width="800" height="600" frameborder="0" allowfullscreen style="border:none; max-width:100%;"></iframe>

@@ -43,7 +43,10 @@ The app is one Next.js project. There are no separate backend services: pages an
 |---|---|---|
 | Framework | Next.js 16, App Router, React 19 | Pages, API routes, server/client split |
 | Language | TypeScript (strict) | End to end, including Prisma's generated types |
-| Styling | Tailwind CSS 4 | Utility classes; zinc palette, square edges, uppercase labels |
+| Styling | Tailwind CSS 4 | Utility classes; theme colours are CSS variables (zinc + blue) |
+| UI components | shadcn/ui (Radix), Lucide, Sonner | Accessible dialogs, menus, popovers, form fields, toasts |
+| Theming | `next-themes` | Dark by default, light / system optional; embeds always dark |
+| Component workshop | Storybook 10 (`@storybook/nextjs-vite`) | Stories for every app component, with a11y checks |
 | Map rendering | SVG + `d3-zoom`, `d3-selection`, `d3-transition` | Zoom/pan with smooth transitions |
 | Database | PostgreSQL on Neon, Prisma 5 | Data access, migrations |
 | Storage | Cloudflare R2 via `@aws-sdk/client-s3` | R2 speaks the S3 API |
@@ -82,10 +85,16 @@ src/
       uploads/complete/         Step 3 of an upload
       uploads/local/[...key]/   Local-dev stand-in for R2
   components/
-    editor/                     MapEditor, EditorCanvas, PinMarker, PinSidebar, uploaders
+    editor/                     MapEditor, EditorCanvas, PinMarker, PinSidebar, PinListPanel,
+                                PinSizePopover, uploaders, IconGallery
     viewer/                     MapViewer, ViewerCanvas, PinDot, PinOverlay, Tooltip
     auth/                       SignInForm, UserMenu
-    ui/                         Button, Input, PasswordInput, MapCard, EmbedCodeBox
+    common/                     AppHeader, MapCard, EmbedCodeBox, DeleteMapDialog, ThemeToggle,
+                                ZoomControls, ColorSwatchPicker, PasswordInput, PinGraphic
+    ui/                         shadcn/ui primitives (generated, see components.json)
+    providers.tsx               Theme, tooltip and toast providers
+    **/*.stories.tsx            Storybook stories, next to each component
+  stories/                      Storybook fixtures and decorators
   hooks/
     useD3Zoom.ts                Attaches d3-zoom; exposes zoomIn/out, reset, pan, centerOn
     usePinDrag.ts               Pointer-capture dragging in content coordinates
@@ -101,6 +110,8 @@ src/
   proxy.ts                      Redirects signed-out visitors from editor pages
 prisma/
   schema.prisma, migrations/
+
+.storybook/                     Storybook config: global CSS, dark/light switch
 launch-plan/                    The phased plan used to take the app to production
 ```
 

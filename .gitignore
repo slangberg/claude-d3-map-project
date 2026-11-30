@@ -52,3 +52,6 @@ next-env.d.ts
 
 # generated icon gallery index (scripts/build-icon-index.mjs)
 /src/generated/
+
+*storybook.log
+storybook-static

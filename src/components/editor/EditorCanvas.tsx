@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 
 import { pointer } from "d3-selection";
 import { PinData } from "@/types";
-import { pinSizeVars } from "@/components/ui/PinGraphic";
+import { pinSizeVars } from "@/components/common/PinGraphic";
 import { PinMarker } from "./PinMarker";
+import { ZoomControls } from "@/components/common/ZoomControls";
 import { PinListPanel } from "./PinListPanel";
 import { useD3Zoom } from "@/hooks/useD3Zoom";
 
@@ -55,7 +56,7 @@ export function EditorCanvas({
 
   return (
     <div
-      className="flex-1 overflow-hidden bg-zinc-950 relative"
+      className="flex-1 overflow-hidden bg-canvas relative"
       style={{
         cursor: grabbing ? "grabbing" : movingPinId ? "default" : "crosshair",
         ...pinSizeVars({ pinSize, pinMaxSize }),
@@ -116,30 +117,7 @@ export function EditorCanvas({
         }}
       />
 
-      {/* Zoom controls */}
-      <div className="absolute bottom-4 right-4 flex flex-col gap-1">
-        <button
-          onClick={zoomIn}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 font-bold hover:bg-zinc-700 hover:border-zinc-500 text-sm leading-none flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Zoom in"
-        >
-          +
-        </button>
-        <button
-          onClick={resetZoom}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 text-xs hover:bg-zinc-700 hover:border-zinc-500 flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Reset zoom"
-        >
-          ⊙
-        </button>
-        <button
-          onClick={zoomOut}
-          className="w-8 h-8 bg-zinc-800 border-2 border-zinc-700 text-zinc-300 font-bold hover:bg-zinc-700 hover:border-zinc-500 text-sm leading-none flex items-center justify-center transition-colors shadow-lg"
-          aria-label="Zoom out"
-        >
-          −
-        </button>
-      </div>
+      <ZoomControls onZoomIn={zoomIn} onZoomOut={zoomOut} onReset={resetZoom} />
     </div>
   );
 }

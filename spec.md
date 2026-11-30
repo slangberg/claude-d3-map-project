@@ -10,7 +10,8 @@ A Next.js web application for creating embeddable interactive SVG infographic ma
 
 - **Next.js 16** with App Router + TypeScript
 - **D3.js** (`d3-zoom`, `d3-selection`, `d3-transition`) for zoom/pan gesture handling
-- **Tailwind CSS** for styling
+- **Tailwind CSS** + **shadcn/ui** (Radix) for styling and components; dark theme by default via `next-themes`
+- **Storybook** for component development (`*.stories.tsx` next to each component)
 - **Prisma 5 + SQLite** for persistence (swap provider to PostgreSQL for production)
 - **`image-size`** npm package to capture background image dimensions at upload time
 - **`uuid`** for generating unique IDs for uploaded files
@@ -115,12 +116,12 @@ svg-map/
 │   │   │   ├── PinOverlay.tsx        # maps pins → PinDot
 │   │   │   ├── PinDot.tsx            # SVG pin (custom icon or default circle)
 │   │   │   └── Tooltip.tsx           # absolute-positioned tooltip popup
-│   │   └── ui/
-│   │       ├── Button.tsx
-│   │       ├── Input.tsx
-│   │       ├── Textarea.tsx
-│   │       ├── EmbedCodeBox.tsx      # shows <iframe> snippet + copy button
-│   │       └── MapCard.tsx           # card on home page
+│   │   ├── common/                   # app-level shared components
+│   │   │   ├── AppHeader.tsx         # top bar on every page
+│   │   │   ├── EmbedCodeBox.tsx      # <iframe> snippet + link, copy buttons
+│   │   │   ├── MapCard.tsx           # card on home page
+│   │   │   └── …                     # DeleteMapDialog, ThemeToggle, ZoomControls, PinGraphic, …
+│   │   └── ui/                       # shadcn/ui primitives (button, dialog, input, …)
 │   ├── hooks/
 │   │   ├── useD3Zoom.ts              # d3-zoom setup/teardown, returns controls
 │   │   └── usePinDrag.ts             # pointer capture drag for editor

@@ -29,6 +29,7 @@ flowchart LR
 | | |
 |---|---|
 | Framework | Next.js 16 (App Router, React 19, TypeScript) |
+| UI | [shadcn/ui](https://ui.shadcn.com) + Tailwind CSS 4, dark by default; [Storybook](https://storybook.js.org) for components |
 | Rendering | SVG, with [d3-zoom](https://d3js.org/d3-zoom) for zoom and pan |
 | Database | PostgreSQL ([Neon](https://neon.tech)) via Prisma |
 | File storage | [Cloudflare R2](https://developers.cloudflare.com/r2/) with presigned uploads |

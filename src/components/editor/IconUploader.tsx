@@ -1,9 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { LayoutGridIcon, UploadIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { uploadAsset } from "@/lib/uploadAsset";
-import { GalleryIcon, iconLabel, parseIconRef } from "@/lib/materialIcons";
+import { GalleryIcon, IconIndex, IconStyle, iconLabel, parseIconRef } from "@/lib/materialIcons";
 import { IconGallery } from "./IconGallery";
 
 interface IconUploaderProps {
@@ -19,6 +22,10 @@ interface IconUploaderProps {
   onUpload: (url: string) => void;
   onPickGallery: (icon: GalleryIcon) => void;
   onClear: () => void;
+  /** Start with the gallery open (Storybook) */
+  defaultGalleryOpen?: boolean;
+  /** Override the gallery icon loader (Storybook) */
+  loadIcons?: (style: IconStyle) => Promise<IconIndex>;
 }
 
 export function IconUploader({
@@ -30,11 +37,13 @@ export function IconUploader({
   onUpload,
   onPickGallery,
   onClear,
+  defaultGalleryOpen = false,
+  loadIcons,
 }: IconUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(defaultGalleryOpen);
 
   const handleFile = async (file: File) => {
     setError(null);
@@ -59,17 +68,13 @@ export function IconUploader({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-300">Pin Icon</p>
-        <span className="text-[10px] uppercase tracking-widest text-zinc-400 truncate">{caption}</span>
-      </div>
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-center gap-2">
         {/* Preview tile */}
-        <div className="w-9 h-9 shrink-0 border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg border bg-muted/50">
           {iconBody ? (
             <svg
               viewBox="0 0 24 24"
-              className="w-6 h-6"
+              className="size-6"
               fill="currentColor"
               stroke={outlineColor ?? "none"}
               strokeWidth={2}
@@ -81,47 +86,52 @@ export function IconUploader({
             />
           ) : currentIconUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={currentIconUrl} alt="Pin icon" className="w-6 h-6 object-contain" />
+            <img src={currentIconUrl} alt="Pin icon" className="size-6 object-contain" />
           ) : (
-            <svg viewBox="-14 -14 28 28" className="w-5 h-5" aria-hidden>
+            <svg viewBox="-14 -14 28 28" className="size-5" aria-hidden>
               <circle r={12} fill={color} stroke={outlineColor ?? "none"} strokeWidth={2} />
               <circle r={3} fill="white" />
             </svg>
           )}
         </div>
+        <span className="min-w-0 flex-1 truncate text-sm capitalize">{caption}</span>
         <Button
-          variant={galleryOpen ? "primary" : "secondary"}
+          variant={galleryOpen ? "secondary" : "outline"}
           size="sm"
-          className="flex-1 min-w-0 whitespace-nowrap"
           onClick={() => setGalleryOpen((v) => !v)}
           aria-expanded={galleryOpen}
         >
-          {galleryOpen ? "Close" : "Browse icons"}
+          <LayoutGridIcon /> {galleryOpen ? "Close" : "Browse"}
         </Button>
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => inputRef.current?.click()}
-          className="w-9 shrink-0 border-2 border-zinc-600 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:border-zinc-500 disabled:opacity-40 transition-colors text-sm leading-none"
-          aria-label="Upload your own SVG icon"
-          title={uploading ? "Uploading…" : "Upload your own SVG"}
-        >
-          {uploading ? "…" : "↑"}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              disabled={uploading}
+              onClick={() => inputRef.current?.click()}
+              aria-label="Upload your own SVG icon"
+            >
+              {uploading ? <Spinner /> : <UploadIcon />}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Upload your own SVG</TooltipContent>
+        </Tooltip>
         {hasIcon && (
-          <button
-            type="button"
-            onClick={onClear}
-            className="w-9 shrink-0 border-2 border-zinc-700 text-zinc-300 hover:text-red-400 hover:border-red-400/60 transition-colors text-base leading-none"
-            aria-label="Remove icon"
-            title="Use default pin"
-          >
-            &times;
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon-sm" onClick={onClear} aria-label="Remove icon">
+                <XIcon />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Use default pin</TooltipContent>
+          </Tooltip>
         )}
       </div>
-      {error && <p className="text-xs text-red-400">{error}</p>}
-      {galleryOpen && <IconGallery color={color} selected={parseIconRef(iconName)} onPick={onPickGallery} />}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      {galleryOpen && (
+        <IconGallery color={color} selected={parseIconRef(iconName)} onPick={onPickGallery} load={loadIcons} />
+      )}
       <input
         ref={inputRef}
         type="file"

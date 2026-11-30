@@ -1,48 +1,48 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import { PinData } from "@/types";
+import { Button } from "@/components/ui/button";
 
 interface TooltipProps {
-  pin: PinData;
+  pin: Pick<PinData, "title" | "content" | "category" | "color">;
+  /** Container-relative position of the pin point */
   x: number;
   y: number;
   onClose: () => void;
 }
 
+/** Pin details card, anchored above the pin. Positioned by ViewerCanvas. */
 export function Tooltip({ pin, x, y, onClose }: TooltipProps) {
   return (
     <div
-      className="absolute z-50 max-w-xs shadow-2xl shadow-black/60 bg-zinc-900 border-2 border-zinc-700 p-3 pointer-events-auto"
-      style={{
-        left: x,
-        top: y,
-        transform: "translate(-50%, calc(-100% - 18px))",
-      }}
+      role="dialog"
+      aria-label={pin.title}
+      className="absolute z-50 w-max max-w-xs animate-in rounded-xl border bg-popover p-3 text-popover-foreground shadow-2xl shadow-black/50 duration-150 fade-in-0 zoom-in-95"
+      style={{ left: x, top: y, transform: "translate(-50%, calc(-100% - 18px))" }}
+      onPointerDown={(e) => e.stopPropagation()}
     >
       {/* Arrow */}
-      <div
-        className="absolute left-1/2 -translate-x-1/2 w-3 h-3 bg-zinc-900 border-b-2 border-r-2 border-zinc-700 rotate-45"
-        style={{ bottom: -7 }}
-      />
-      <div className="relative">
-        <button
-          onClick={onClose}
-          className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center bg-zinc-800 border-2 border-zinc-700 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200 text-xs leading-none transition-colors"
-          aria-label="Close tooltip"
-        >
-          &times;
-        </button>
+      <div className="absolute -bottom-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 border-r border-b bg-popover" />
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        onClick={onClose}
+        className="absolute top-1.5 right-1.5 text-muted-foreground"
+        aria-label="Close"
+      >
+        <XIcon />
+      </Button>
+      <div className="relative pr-6">
         {pin.category && (
-          <p
-            className="text-[9px] font-black uppercase tracking-widest mb-1"
-            style={{ color: pin.color }}
-          >
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium tracking-wide uppercase" style={{ color: pin.color }}>
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: pin.color }} />
             {pin.category}
           </p>
         )}
-        <p className="font-bold text-sm text-zinc-100 pr-4">{pin.title}</p>
+        <p className="text-sm font-semibold">{pin.title}</p>
         {pin.content && (
-          <p className="text-xs text-zinc-400 mt-1 whitespace-pre-wrap leading-relaxed">{pin.content}</p>
+          <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{pin.content}</p>
         )}
       </div>
     </div>
