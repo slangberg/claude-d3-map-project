@@ -56,7 +56,8 @@ src/
       PinSidebar.tsx           # Form to edit a selected pin's details
       PinListPanel.tsx         # Ordered list of all pins on the map
       BackgroundUploader.tsx   # Background image upload control
-      IconUploader.tsx         # SVG icon upload control
+      IconUploader.tsx         # Pin icon control: gallery, upload, remove
+      IconGallery.tsx          # Searchable Material icon gallery
     viewer/
       MapViewer.tsx            # Top-level viewer shell
       ViewerCanvas.tsx         # SVG canvas with D3 zoom (read-only)
@@ -105,7 +106,8 @@ launch-plan/                   # Step-by-step plan for going live (Vercel + Neon
 - `mapId` — foreign key → Map (cascade delete)
 - `xPercent` / `yPercent` — position as 0–100% of the background dimensions
 - `title` / `content` — label and body shown in the tooltip
-- `iconUrl` — optional custom SVG icon
+- `iconUrl` — optional custom SVG icon (keeps its own colours)
+- `iconName` — optional gallery icon, e.g. `filled/park` (Material icons, drawn in the pin colour); a pin has `iconUrl` or `iconName`, not both
 - `order` — display order in the pin list
 
 **Asset**

@@ -18,6 +18,7 @@ export function MapEditor({ initialMap }: MapEditorProps) {
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
   const [showEmbed, setShowEmbed] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showPinSize, setShowPinSize] = useState(false);
   const [movingPinId, setMovingPinId] = useState<string | null>(null);
 
   // Any selection change ends position editing
@@ -92,9 +93,19 @@ export function MapEditor({ initialMap }: MapEditorProps) {
   );
 
   const handlePinDelete = async (id: string) => {
-    await fetch(`/api/pins?id=${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/pins?id=${id}`, { method: "DELETE" });
+    if (!res.ok) return; // keep the pin on screen if the server didn't delete it
     setMap((prev) => ({ ...prev, pins: prev.pins.filter((p) => p.id !== id) }));
     selectPin(null);
+  };
+
+  const savePinSize = (patch: { pinSize?: number; pinMaxSize?: number }) => {
+    setMap((prev) => ({ ...prev, ...patch }));
+    return fetch(`/api/maps/${map.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
   };
 
   const handleTitleSave = async () => {
@@ -126,6 +137,36 @@ export function MapEditor({ initialMap }: MapEditorProps) {
         <Link href={`/maps/${map.id}`} target="_blank">
           <Button variant="secondary" size="sm">Preview</Button>
         </Link>
+        <div className="relative">
+          <Button variant="secondary" size="sm" onClick={() => setShowPinSize((v) => !v)} aria-expanded={showPinSize}>
+            Pin size
+          </Button>
+          {showPinSize && (
+            <div className="absolute right-0 top-full mt-2 z-20 w-60 p-3 flex flex-col gap-3 border-2 border-zinc-700 bg-zinc-900 shadow-xl">
+              {([
+                ["pinSize", "Size", map.pinSize, 0.5],
+                ["pinMaxSize", "Max when zoomed out", map.pinMaxSize, 1],
+              ] as const).map(([key, label, value, min]) => (
+                <label key={key} className="flex flex-col gap-1">
+                  <span className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                    {label}
+                    <span className="text-zinc-300">{value.toFixed(1)}×</span>
+                  </span>
+                  <input
+                    type="range"
+                    min={min}
+                    max={6}
+                    step={0.1}
+                    value={value}
+                    onChange={(e) => setMap((prev) => ({ ...prev, [key]: Number(e.target.value) }))}
+                    onPointerUp={() => savePinSize({ [key]: map[key] })}
+                    onKeyUp={() => savePinSize({ [key]: map[key] })}
+                  />
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
         <Button variant="secondary" size="sm" onClick={() => setShowEmbed((v) => !v)}>
           {showEmbed ? "Hide Embed" : "Embed"}
         </Button>
@@ -144,6 +185,8 @@ export function MapEditor({ initialMap }: MapEditorProps) {
           backgroundUrl={map.backgroundUrl}
           backgroundWidth={map.backgroundWidth}
           backgroundHeight={map.backgroundHeight}
+          pinSize={map.pinSize}
+          pinMaxSize={map.pinMaxSize}
           pins={map.pins}
           selectedPinId={selectedPinId}
           movingPinId={movingPinId}

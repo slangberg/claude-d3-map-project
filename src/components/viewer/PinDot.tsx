@@ -1,6 +1,7 @@
 "use client";
 
-import { PinData, iconOffsetY } from "@/types";
+import { PinData } from "@/types";
+import { PinGraphic, PIN_SCALE } from "@/components/ui/PinGraphic";
 
 interface PinDotProps {
   pin: PinData;
@@ -22,31 +23,12 @@ export function PinDot({ pin, mapWidth, mapHeight, isActive, onClick }: PinDotPr
       role="button"
       aria-label={pin.title}
     >
+      <g style={PIN_SCALE}>
       {isActive && (
         <circle r={20} fill="rgba(59,130,246,0.2)" stroke="#3b82f6" strokeWidth={1.5} />
       )}
-      {pin.iconUrl ? (
-        <>
-          {/* Invisible hit area: the image itself ignores pointer events */}
-          <rect x={-16} y={iconOffsetY(pin.iconAnchor)} width={32} height={32} fill="transparent" />
-          <image
-            href={pin.iconUrl}
-            x={-16}
-            y={iconOffsetY(pin.iconAnchor)}
-            width={32}
-            height={32}
-            style={{ pointerEvents: "none" }}
-          />
-        </>
-      ) : (
-        <>
-          <circle
-            r={12}
-            fill={isActive ? "#3b82f6" : pin.color}
-          />
-          <circle r={3} fill="white" />
-        </>
-      )}
+      <PinGraphic pin={pin} />
+      </g>
     </g>
   );
 }

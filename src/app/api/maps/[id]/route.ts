@@ -22,14 +22,31 @@ export async function PUT(req: Request, { params }: Params) {
   const { id } = await params;
   if (!(await findOwnedMap(id, user.id))) return notFound();
 
-  const { title } = await req.json().catch(() => ({}));
-  if (typeof title !== "string" || !title.trim()) {
-    return NextResponse.json({ error: "Missing title" }, { status: 400 });
+  const { title, pinSize, pinMaxSize } = await req.json().catch(() => ({}));
+  const data: { title?: string; pinSize?: number; pinMaxSize?: number } = {};
+  if (title !== undefined) {
+    if (typeof title !== "string" || !title.trim()) {
+      return NextResponse.json({ error: "Missing title" }, { status: 400 });
+    }
+    data.title = title.trim();
+  }
+  for (const [key, value, min] of [
+    ["pinSize", pinSize, 0.5],
+    ["pinMaxSize", pinMaxSize, 1],
+  ] as const) {
+    if (value === undefined) continue;
+    if (typeof value !== "number" || !(value >= min && value <= 6)) {
+      return NextResponse.json({ error: `${key} must be between ${min} and 6` }, { status: 400 });
+    }
+    data[key] = value;
+  }
+  if (!Object.keys(data).length) {
+    return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
   const map = await prisma.map.update({
     where: { id },
-    data: { title: title.trim() },
+    data,
     include: { pins: { orderBy: { order: "asc" } } },
   });
   return NextResponse.json(map);

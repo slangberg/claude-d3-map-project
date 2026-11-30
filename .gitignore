@@ -51,4 +51,4 @@ next-env.d.ts
 /prisma/dev.db-journal
 
 # generated icon gallery index (scripts/build-icon-index.mjs)
-/public/icons/material/
+/src/generated/

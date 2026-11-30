@@ -17,7 +17,7 @@ export function MapViewer({ map, isEmbed = false }: MapViewerProps) {
         </div>
       )}
       <div className="flex-1 min-h-0">
-        <ViewerCanvas map={map} />
+        <ViewerCanvas map={map} showBrand={isEmbed} />
       </div>
     </div>
   );

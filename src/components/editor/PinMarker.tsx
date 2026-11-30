@@ -1,7 +1,10 @@
 "use client";
 
 import { usePinDrag } from "@/hooks/usePinDrag";
-import { PinData, iconOffsetY } from "@/types";
+import { PinData } from "@/types";
+import { PinGraphic, PIN_SCALE } from "@/components/ui/PinGraphic";
+
+
 
 interface PinMarkerProps {
   pin: PinData;
@@ -56,6 +59,7 @@ export function PinMarker({
         if (!moving) onSelect(pin.id);
       }}
     >
+      <g style={PIN_SCALE}>
       {isSelected && (
         <circle
           r={22}
@@ -66,25 +70,8 @@ export function PinMarker({
           opacity={0.8}
         />
       )}
-      {pin.iconUrl ? (
-        <>
-          {/* Invisible hit area: the image itself ignores pointer events */}
-          <rect x={-16} y={iconOffsetY(pin.iconAnchor)} width={32} height={32} fill="transparent" />
-          <image
-            href={pin.iconUrl}
-            x={-16}
-            y={iconOffsetY(pin.iconAnchor)}
-            width={32}
-            height={32}
-            style={{ pointerEvents: "none" }}
-          />
-        </>
-      ) : (
-        <>
-          <circle r={12} fill={isSelected ? "#3b82f6" : pin.color} />
-          <circle r={3} fill="white" />
-        </>
-      )}
+      <PinGraphic pin={pin} editing />
+      </g>
     </g>
   );
 }

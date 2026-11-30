@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { MapViewer } from "@/components/viewer/MapViewer";
-import { MapData, toIconAnchor } from "@/types";
+import { MapData } from "@/types";
+import { withIconBodies } from "@/lib/iconBodies";
 
 export default async function EmbedPage({
   params,
@@ -21,9 +22,8 @@ export default async function EmbedPage({
     ...map,
     createdAt: map.createdAt.toISOString(),
     updatedAt: map.updatedAt.toISOString(),
-    pins: map.pins.map((p) => ({
+    pins: (await withIconBodies(map.pins)).map((p) => ({
       ...p,
-      iconAnchor: toIconAnchor(p.iconAnchor),
       createdAt: undefined as unknown as string,
       updatedAt: undefined as unknown as string,
     })),

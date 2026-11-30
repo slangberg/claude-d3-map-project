@@ -33,7 +33,8 @@ erDiagram
         string content
         string category
         string color "hex"
-        string iconUrl "optional SVG"
+        string iconUrl "optional custom SVG"
+        string iconName "optional gallery icon, e.g. filled/park"
         int order
     }
     Asset {
