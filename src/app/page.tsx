@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MapIcon, PlusIcon } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -46,9 +47,7 @@ function Landing() {
   return (
     <Empty className="py-24">
       <EmptyHeader>
-        <EmptyMedia variant="icon" className="size-12 rounded-xl bg-primary/15 text-primary [&_svg:not([class*='size-'])]:size-6">
-          <MapIcon />
-        </EmptyMedia>
+        <Image src="/logo-v2.png" alt="Pinscape" width={112} height={112} className="size-28 rounded-3xl shadow-lg" priority />
         <EmptyTitle className="text-2xl font-semibold">Interactive maps, embedded anywhere</EmptyTitle>
         <EmptyDescription>
           Upload an image, place annotated pins, and drop the result into any website with one line of embed code.

@@ -194,7 +194,7 @@ export function MapEditor({ initialMap }: MapEditorProps) {
               <DialogTitle>Share “{map.title}”</DialogTitle>
               <DialogDescription>Embed the interactive map on any website, or share a direct link.</DialogDescription>
             </DialogHeader>
-            <EmbedCodeBox mapId={map.id} />
+            <EmbedCodeBox mapId={map.id} width={map.backgroundWidth} height={map.backgroundHeight} />
           </DialogContent>
         </Dialog>
         <DropdownMenu>

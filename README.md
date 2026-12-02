@@ -176,10 +176,10 @@ Every component in `common/`, `editor/`, `viewer/` and `auth/` that renders UI h
 
 Every map has a shareable embed URL at `/embed/[id]`. The embed page uses a bare layout with no navigation and sends `Content-Security-Policy: frame-ancestors *` so it can be placed inside an `<iframe>` on any domain.
 
-The editor's **Share** dialog and the map preview page show a ready-to-copy snippet (with adjustable width and height) and a direct link:
+The editor's **Share** dialog and the map preview page show a ready-to-copy responsive snippet (full width, keeping the map's proportions) and a direct link:
 
 ```html
-<iframe src="http://your-domain/embed/<map-id>" width="800" height="600" frameborder="0"></iframe>
+<iframe src="http://your-domain/embed/<map-id>" style="width:100%; aspect-ratio:4/3; border:0;" allowfullscreen></iframe>
 ```
 
 ## Deployment

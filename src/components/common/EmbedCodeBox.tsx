@@ -4,13 +4,14 @@ import { useState, useSyncExternalStore } from "react";
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface EmbedCodeBoxProps {
   mapId: string;
+  /** Map image size; the iframe keeps this aspect ratio at any width */
+  width?: number;
+  height?: number;
 }
 
 // The origin never changes, so there is nothing to subscribe to.
@@ -30,10 +31,8 @@ function useCopy() {
   return { copied, copy };
 }
 
-/** Share link and iframe embed code for a map, with copy buttons and a size picker. */
-export function EmbedCodeBox({ mapId }: EmbedCodeBoxProps) {
-  const [width, setWidth] = useState("800");
-  const [height, setHeight] = useState("600");
+/** Share link and a responsive iframe embed code for a map, with copy buttons. */
+export function EmbedCodeBox({ mapId, width = 4, height = 3 }: EmbedCodeBoxProps) {
   const code = useCopy();
   const link = useCopy();
 
@@ -45,9 +44,10 @@ export function EmbedCodeBox({ mapId }: EmbedCodeBoxProps) {
     () => "",
   );
   const embedUrl = `${origin}/embed/${mapId}`;
-  const size = (v: string, fallback: string) => (/^\d+%?$/.test(v.trim()) ? v.trim() : fallback);
 
-  const snippet = `<iframe\n  src="${embedUrl}"\n  width="${size(width, "800")}"\n  height="${size(height, "600")}"\n  frameborder="0"\n  allowfullscreen\n  style="border:none; max-width:100%;"\n></iframe>`;
+  // Fills the width of its container and keeps the map's proportions, so no
+  // fixed width or height is needed.
+  const snippet = `<iframe\n  src="${embedUrl}"\n  title="Interactive map"\n  style="width:100%; aspect-ratio:${width}/${height}; border:0;"\n  loading="lazy"\n  allowfullscreen\n></iframe>`;
 
   return (
     <Tabs defaultValue="embed" className="gap-3">
@@ -57,20 +57,6 @@ export function EmbedCodeBox({ mapId }: EmbedCodeBoxProps) {
       </TabsList>
 
       <TabsContent value="embed" className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor={`embed-w-${mapId}`} className="text-xs text-muted-foreground">
-              Width
-            </FieldLabel>
-            <Input id={`embed-w-${mapId}`} value={width} onChange={(e) => setWidth(e.target.value)} inputMode="numeric" />
-          </Field>
-          <Field className="gap-1.5">
-            <FieldLabel htmlFor={`embed-h-${mapId}`} className="text-xs text-muted-foreground">
-              Height
-            </FieldLabel>
-            <Input id={`embed-h-${mapId}`} value={height} onChange={(e) => setHeight(e.target.value)} inputMode="numeric" />
-          </Field>
-        </div>
         <div className="relative">
           <pre className="max-h-48 overflow-auto rounded-lg border bg-muted/50 p-3 pr-12 font-mono text-xs leading-relaxed whitespace-pre-wrap break-all text-success">
             {snippet}
